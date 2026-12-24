@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Store money as integer paise, not floats — Krish Kumar</title>
-<meta name="description" content="Why a restaurant POS stores every amount as an integer number of paise, why tax rates are basis points rather than percentages, and the rounding rule that keeps a printed bill reconciling with the ledger.">
+<meta name="description" content="Why a restaurant POS stores amounts as integer paise and tax rates as basis points, and the rounding rule that keeps a printed bill matching the ledger.">
 <link rel="canonical" href="https://krishkrkashyap.github.io/blog/money-in-integer-paise.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Krish Kumar">
 <meta name="keywords" content="money, typescript, pos, correctness, rounding">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Never store money in a float: integer paise and basis-point taxes">
-<meta property="og:description" content="Why a restaurant POS stores every amount as an integer number of paise, why tax rates are basis points rather than percentages, and the rounding rule that keeps a printed bill reconciling with the ledger.">
+<meta property="og:description" content="Why a restaurant POS stores amounts as integer paise and tax rates as basis points, and the rounding rule that keeps a printed bill matching the ledger.">
 <meta property="og:url" content="https://krishkrkashyap.github.io/blog/money-in-integer-paise.html">
-<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/cards/money-in-integer-paise.jpg">
 <meta property="article:author" content="Krish Kumar">
 <meta property="article:published_time" content="2026-10-12">
 <meta property="article:tag" content="money">
@@ -24,41 +24,67 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@krishkrkashyap">
 <meta name="twitter:title" content="Never store money in a float: integer paise and basis-point taxes">
-<meta name="twitter:description" content="Why a restaurant POS stores every amount as an integer number of paise, why tax rates are basis points rather than percentages, and the rounding rule that keeps a printed bill reconciling with the ledger.">
-<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta name="twitter:description" content="Why a restaurant POS stores amounts as integer paise and tax rates as basis points, and the rounding rule that keeps a printed bill matching the ledger.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/cards/money-in-integer-paise.jpg">
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "Never store money in a float: integer paise and basis-point taxes",
-  "description": "Why a restaurant POS stores every amount as an integer number of paise, why tax rates are basis points rather than percentages, and the rounding rule that keeps a printed bill reconciling with the ledger.",
-  "datePublished": "2026-10-12",
-  "dateModified": "2026-10-12",
-  "keywords": "money, typescript, pos, correctness, rounding",
-  "url": "https://krishkrkashyap.github.io/blog/money-in-integer-paise.html",
-  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/money-in-integer-paise.html",
-  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
-  "inLanguage": "en",
-  "author": {
-    "@type": "Person",
-    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
-    "name": "Krish Kumar",
-    "alternateName": "krishkrkashyap",
-    "url": "https://krishkrkashyap.github.io/",
-    "jobTitle": "AI Engineer",
-    "sameAs": [
-      "https://github.com/krishkrkashyap",
-      "https://linkedin.com/in/krishkrkashyap",
-      "https://x.com/krishkrkashyap",
-      "https://instagram.com/krishkrkashyap",
-      "https://www.facebook.com/krishkrkashyap",
-      "https://in.pinterest.com/krishkrkashyap"
-    ]
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Never store money in a float: integer paise and basis-point taxes",
+    "description": "Why a restaurant POS stores amounts as integer paise and tax rates as basis points, and the rounding rule that keeps a printed bill matching the ledger.",
+    "datePublished": "2026-10-12",
+    "dateModified": "2026-10-12",
+    "keywords": "money, typescript, pos, correctness, rounding",
+    "url": "https://krishkrkashyap.github.io/blog/money-in-integer-paise.html",
+    "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/money-in-integer-paise.html",
+    "image": "https://krishkrkashyap.github.io/assets/cards/money-in-integer-paise.jpg",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+      "name": "Krish Kumar",
+      "alternateName": "krishkrkashyap",
+      "url": "https://krishkrkashyap.github.io/",
+      "jobTitle": "AI Engineer",
+      "sameAs": [
+        "https://github.com/krishkrkashyap",
+        "https://linkedin.com/in/krishkrkashyap",
+        "https://x.com/krishkrkashyap",
+        "https://instagram.com/krishkrkashyap",
+        "https://www.facebook.com/krishkrkashyap",
+        "https://in.pinterest.com/krishkrkashyap"
+      ]
+    },
+    "publisher": {
+      "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+    }
   },
-  "publisher": {
-    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Krish Kumar",
+        "item": "https://krishkrkashyap.github.io/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Writing",
+        "item": "https://krishkrkashyap.github.io/blog/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Never store money in a float: integer paise and basis-point taxes",
+        "item": "https://krishkrkashyap.github.io/blog/money-in-integer-paise.html"
+      }
+    ]
   }
-}
+]
 </script>
 <style>
   @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }

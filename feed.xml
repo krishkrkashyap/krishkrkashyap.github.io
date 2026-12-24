@@ -16,7 +16,55 @@
     <link href="https://krishkrkashyap.github.io/blog/whatsapp-task-bot-for-500-staff.html"/>
     <id>https://krishkrkashyap.github.io/blog/whatsapp-task-bot-for-500-staff.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
-    <summary>How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions from company documents, and keeps running when no model is available.</summary>
+    <published>2026-12-24T00:00:00.000Z</published>
+    <summary>How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions and keeps running when no model is available.</summary>
+    <content type="html">&lt;p&gt;Restaurant staff do not sit at desks. Ask a kitchen to log in to a task manager and you
+get a task manager nobody opens. Everyone already has WhatsApp, so that is where the bot
+lives.&lt;/p&gt;
+
+&lt;h2&gt;What a message turns into&lt;/h2&gt;
+&lt;p&gt;An admin writes &lt;code&gt;@Raj check the cold storage by Friday, high priority&lt;/code&gt;. The
+backend looks up the sender by phone number, works out the intent, and either acts or asks.
+There are only a handful of intents:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;TASK_ASSIGN    assign it, notify the person
+TASK_DONE      close it, tell whoever assigned it
+TROUBLE_HELP   search the knowledge base, answer or escalate
+FOLLOW_UP      list everything pending
+STATUS_CHECK   list my pending tasks
+HELP           show what the bot can do&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;A list that short is easy to test, and when the bot misreads someone, one more message
+usually puts it right.&lt;/p&gt;
+
+&lt;h2&gt;&quot;Done&quot; has many spellings&lt;/h2&gt;
+&lt;p&gt;Staff finish a task with &quot;done&quot;, &quot;ho gaya&quot; or &quot;kar diya&quot;. Some write Hindi in Latin
+letters, some write Gujarati script, many mix languages inside one sentence. Gujarati can be
+detected from its Unicode range. Hinglish cannot, because it uses the same letters as
+English, so the bot looks for common Hindi words such as &lt;em&gt;hai&lt;/em&gt;, &lt;em&gt;nahi&lt;/em&gt; and
+&lt;em&gt;kya&lt;/em&gt;. The language model handles the rest.&lt;/p&gt;
+
+&lt;h2&gt;The keyword fallback is not a toy&lt;/h2&gt;
+&lt;p&gt;The bot can use more than one model provider, and each of them will fail at some point: a
+quota runs out, a key expires, a region has a bad hour. Below all of them sits a plain
+keyword matcher. It is worse at nuance and very good at &quot;done&quot;. A person closing a task at
+the end of a shift should never learn that an API had an outage.&lt;/p&gt;
+&lt;p&gt;Questions work the same way. The model is asked to pick one lookup tool, such as overdue
+tasks or today&#39;s schedule, and to fill in its arguments. If that call fails, a short list of
+keywords picks the tool. Tools that show other people&#39;s work answer only to admins, and that
+check sits in the code that runs the tool, not in the prompt.&lt;/p&gt;
+
+&lt;h2&gt;Answers come from documents, or they do not come&lt;/h2&gt;
+&lt;p&gt;When someone asks how to reset a printer, the bot searches uploaded company documents
+stored as vectors in PostgreSQL with pgvector. If it finds a match, it replies with it. If
+not, it escalates to an admin. The resolution is saved, so the next person with the same
+question gets an answer without waiting for a human.&lt;/p&gt;
+
+&lt;h2&gt;What I would tell someone building one&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;Use the app people already have open.&lt;/li&gt;
+&lt;li&gt;Keep a version that works with no model at all. You will need it on a bad day.&lt;/li&gt;
+&lt;li&gt;Let the bot say &quot;I do not know&quot; by handing over to a person.&lt;/li&gt;
+&lt;li&gt;Tell the person who assigned the work when it is done, so they never have to ask.&lt;/li&gt;
+&lt;/ul&gt;</content>
     <category term="whatsapp"/>
     <category term="llm"/>
     <category term="agents"/>
@@ -29,7 +77,50 @@
     <link href="https://krishkrkashyap.github.io/blog/tally-remoteid-does-not-deduplicate.html"/>
     <id>https://krishkrkashyap.github.io/blog/tally-remoteid-does-not-deduplicate.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
+    <published>2026-12-24T00:00:00.000Z</published>
     <summary>Notes from building a POS to Tally bridge: why Tally returns HTTP 200 on failure, why REMOTEID did not deduplicate, and the one check that catches real errors.</summary>
+    <content type="html">&lt;p&gt;Every day, several branches sell through one POS, and the totals have to land in Tally as
+sales vouchers. A paid connector does this for a monthly fee per branch. I built one
+in-house in TypeScript with SQLite. The XML was the easy part. These are the things that
+were not.&lt;/p&gt;
+
+&lt;h2&gt;Read the existing books before designing anything&lt;/h2&gt;
+&lt;p&gt;My first design used a sales voucher, a receipt voucher and a suspense ledger to join them.
+It was tidy and wrong. When I read 958 real vouchers out of the live company, the existing
+connector did something simpler: one sales voucher per payment mode per day, with that mode&#39;s
+control account debited inside it. Matching the history mattered more than my diagram, so I
+threw the design away.&lt;/p&gt;
+&lt;p&gt;Ledger names are matched literally as well. If the books contain a misspelled ledger, the
+bridge must send the misspelling. Correct it and Tally treats it as another ledger, which
+splits the accounts in two. A test pins those names, typos included.&lt;/p&gt;
+
+&lt;h2&gt;HTTP 200 means nothing&lt;/h2&gt;
+&lt;p&gt;Tally answers 200 whether it accepted the voucher or not. The verdict is in the body:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;&amp;lt;RESPONSE&amp;gt;&amp;lt;CREATED&amp;gt;1&amp;lt;/CREATED&amp;gt;&amp;lt;ERRORS&amp;gt;0&amp;lt;/ERRORS&amp;gt;&amp;lt;EXCEPTIONS&amp;gt;0&amp;lt;/EXCEPTIONS&amp;gt;&amp;lt;/RESPONSE&amp;gt;
+
+&amp;lt;LINEERROR&amp;gt;Ledger &#39;UPI Clearing&#39; does not exist!&amp;lt;/LINEERROR&amp;gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The poster ignores the status code. Success is zero errors, zero exceptions and at least one
+voucher created. Anything else is stored with the full request and response.&lt;/p&gt;
+
+&lt;h2&gt;The REMOTEID assumption&lt;/h2&gt;
+&lt;p&gt;A voucher can carry a &lt;code&gt;REMOTEID&lt;/code&gt;. The plan was to make it deterministic, so
+posting the same day twice would alter the voucher and not duplicate it. I had marked that
+as an assumption to verify. A live test post settled it: in our setup, posting again created
+a second voucher.&lt;/p&gt;
+&lt;p&gt;So the guard lives on my side, as a unique index in SQLite on branch, date and payment mode.
+And a timeout gets its own state:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;validated -&gt; posted     Tally confirmed it
+validated -&gt; failed     Tally refused it, safe to retry
+validated -&gt; unknown    no clear answer, never retried automatically&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;&lt;code&gt;unknown&lt;/code&gt; stops and asks the accountant to look. Retrying after a timeout is
+exactly how a day of sales gets booked twice.&lt;/p&gt;
+
+&lt;h2&gt;A balanced voucher proves very little&lt;/h2&gt;
+&lt;p&gt;Every voucher balances because the code builds it that way. If a payment mode goes missing,
+the remaining vouchers still balance perfectly. The check that works is the dull one: the
+total of everything built for the day must equal the total the POS reports, to the paisa.&lt;/p&gt;
+&lt;p&gt;In the same spirit, an unknown tax rate or payment mode blocks the day. There is no
+&quot;miscellaneous&quot; ledger to fall back on, because that is where mistakes go to live quietly.&lt;/p&gt;</content>
     <category term="tally"/>
     <category term="accounting"/>
     <category term="typescript"/>
@@ -42,7 +133,56 @@
     <link href="https://krishkrkashyap.github.io/blog/scheduling-work-around-an-event.html"/>
     <id>https://krishkrkashyap.github.io/blog/scheduling-work-around-an-event.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
+    <published>2026-12-24T00:00:00.000Z</published>
     <summary>A recurring task scheduler is the wrong shape for catering. How signed offsets, a finite plan and one pure function replaced it in a WhatsApp operations agent.</summary>
+    <content type="html">&lt;p&gt;I had a WhatsApp bot that handled recurring work well: clean the machine every morning, check
+the fridge every four hours. Then the catering team wanted it for weddings, and the scheduler
+turned out to be the wrong shape.&lt;/p&gt;
+
+&lt;h2&gt;Recurring clocks ask the wrong question&lt;/h2&gt;
+&lt;p&gt;The old scheduler woke up and asked every procedure, &quot;should you fire now?&quot; It compared
+times, weekdays and intervals, and kept a last-triggered date so nothing fired twice. That
+works for work that repeats forever.&lt;/p&gt;
+&lt;p&gt;A wedding does not repeat. The menu is locked seven days before. Breakdown starts two hours
+after. Each step only means something relative to the start of the event, and when the start
+moves, all of it moves.&lt;/p&gt;
+
+&lt;h2&gt;Signed offsets&lt;/h2&gt;
+&lt;p&gt;So a step stores a signed number of minutes from the event start. Menu lock is
+&lt;code&gt;-10080&lt;/code&gt;. Breakdown is &lt;code&gt;+120&lt;/code&gt;. Some steps do repeat, such as a 07:00
+breakfast setup across a three-day wedding, but only between the start and the end of the
+event.&lt;/p&gt;
+&lt;p&gt;That last detail changes everything. The window is finite, so the entire plan can be worked
+out in advance:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;plan_executions(event, steps) -&gt; list[PlannedExecution]&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;No database, no clock, no WhatsApp. It takes an event and returns what should happen and when.
+All the difficult logic sits in one pure function that can be tested without fixtures. The
+running scheduler shrinks to a simple scan: which rows are due, for events that are active?&lt;/p&gt;
+
+&lt;h2&gt;Problems that disappeared&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Drafts stay silent.&lt;/strong&gt; A draft event has no executions, so there is no mute flag
+to forget.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Nothing fires twice.&lt;/strong&gt; An execution is a row with a status, not a calculation
+repeated on every tick.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Moving the event is easy.&lt;/strong&gt; Pending rows are worked out again from the new
+start. Finished ones stay as they were.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2&gt;The case I am glad I thought about&lt;/h2&gt;
+&lt;p&gt;Someone activates an event three days before the wedding. The seven-day step is already late.
+A simple system would notice every overdue step at once and message the whole crew in a burst.
+Here, those steps are marked as overdue at activation and shown to the admin as a list. The
+bot never sends them after the fact.&lt;/p&gt;
+
+&lt;h2&gt;Templates are copied, not linked&lt;/h2&gt;
+&lt;p&gt;A playbook for weddings is imported into each event as a snapshot. Improve the playbook later
+and past weddings still read exactly as they were run. When you need to know what happened on
+the night, that is the version you want.&lt;/p&gt;
+&lt;p&gt;I also built a version of this inside a fork of
+&lt;a href=&quot;https://github.com/mrifqidaffaaditya/WA-AKG&quot;&gt;WA-AKG&lt;/a&gt;, an open-source WhatsApp gateway by
+M. Rifqi Daffa Aditya. There the steps hang off milestones such as arrival or service start, so
+moving one milestone moves everything anchored to it.&lt;/p&gt;</content>
     <category term="scheduling"/>
     <category term="agents"/>
     <category term="whatsapp"/>
@@ -54,7 +194,46 @@
     <link href="https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html"/>
     <id>https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
-    <summary>A bot that tells vendors their payment was released has to message the right person once. The matching rules, the approval step, and what to do when a send times out.</summary>
+    <published>2026-12-24T00:00:00.000Z</published>
+    <summary>A bot that tells vendors their payment was released must message the right person once. Matching rules, the approval step, and what to do when a send times out.</summary>
+    <content type="html">&lt;p&gt;The accounts team releases a batch of payments, then someone tells each vendor. It is slow,
+repetitive work and an obvious thing to automate. It is also a program that can tell the
+wrong business about someone else&#39;s money, so most of the effort went into what it refuses
+to do.&lt;/p&gt;
+
+&lt;h2&gt;Three tiers, one of them automatic&lt;/h2&gt;
+&lt;p&gt;A bank statement has a beneficiary name. The vendor list has a slightly different one. String
+similarity will match most of them, and it is very tempting to pick a threshold, say 0.9,
+and move on.&lt;/p&gt;
+&lt;p&gt;The trouble is that a wrong match looks the same as a right one. So a payment only counts as
+matched when the name is exactly equal to a saved alias, a beneficiary name or a vendor name:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;AUTO       exact match, ready to approve in one click
+CONFIRM    something close exists, a person must choose
+UNMATCHED  nothing close enough to suggest&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Similarity scores are only used to fill the dropdown in the middle tier. If two vendors share a
+beneficiary name, that is not an exact match either. Both are shown and a person picks.&lt;/p&gt;
+
+&lt;h2&gt;Let it learn from the person&lt;/h2&gt;
+&lt;p&gt;Picking a vendor by hand has a &quot;remember&quot; box. Tick it and the statement&#39;s spelling is saved as an
+alias. Next month that name matches exactly. The system improves through decisions people
+actually made, and you can read the list of what it has learned.&lt;/p&gt;
+
+&lt;h2&gt;A timeout is not a failure&lt;/h2&gt;
+&lt;p&gt;The first version retried failed sends. Then a vendor could be told about the same payment twice,
+because the message had arrived and only the acknowledgement was lost.&lt;/p&gt;
+&lt;p&gt;Now, before sending again, the bot looks in that chat for the exact text. Every message carries the
+bank&#39;s reference number, so a match can only be the same payment. If it is there, the send is
+recorded as a success. If the check itself fails, it sends anyway. A duplicate is a small
+embarrassment. A notification that silently never went out is worse.&lt;/p&gt;
+
+&lt;h2&gt;Check the statement against itself&lt;/h2&gt;
+&lt;p&gt;The bank prints its own total and payment count under the table. The import compares both with
+the rows it read. A mismatch means a row was skipped or a footer was read as a payment, and
+you want to find that out before anybody is messaged.&lt;/p&gt;
+
+&lt;h2&gt;The rule I kept&lt;/h2&gt;
+&lt;p&gt;Nothing leaves the machine without a click from a person. Everything else is there to make that
+click quick and well informed.&lt;/p&gt;</content>
     <category term="automation"/>
     <category term="typescript"/>
     <category term="correctness"/>
@@ -66,7 +245,50 @@
     <link href="https://krishkrkashyap.github.io/blog/word-menu-to-print-ready-pdf.html"/>
     <id>https://krishkrkashyap.github.io/blog/word-menu-to-print-ready-pdf.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
+    <published>2026-12-24T00:00:00.000Z</published>
     <summary>Turning unstyled catering menus into photographed PDFs with FastAPI and Gotenberg, and the CSS rules that made page breaks behave in Chromium.</summary>
+    <content type="html">&lt;p&gt;A catering menu starts life as a Word file with no styles: a list of dishes, some with
+descriptions, most without. The client expects a designed booklet with photographs. I built a
+service that gets from one to the other, and most of what I learned was about page breaks.&lt;/p&gt;
+
+&lt;h2&gt;The mistake: fitting pages myself&lt;/h2&gt;
+&lt;p&gt;My first version estimated the height of each block in Python, packed blocks into pages and
+clipped whatever was left. Whenever an estimate was off by a few millimetres, a photo was cut
+in half.&lt;/p&gt;
+&lt;p&gt;The browser already knows how tall everything is. I deleted the packing code, let the content
+flow, and gave Chromium rules about what has to stay together. Gotenberg runs Chromium in a
+container and returns the PDF.&lt;/p&gt;
+
+&lt;h2&gt;Rules that survived contact with real menus&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;No flex or grid around things that must not split.&lt;/strong&gt; In my output, Chromium
+ignored &lt;code&gt;break-inside: avoid&lt;/code&gt; inside those containers. Plain blocks and a table for the
+photo and text pairing behaved.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Space blocks with padding, not margins.&lt;/strong&gt; Margins are dropped at a page break. Padding
+survives, so the first block on a new page keeps clear of the edge.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Set the page margin to zero.&lt;/strong&gt; Fixed backgrounds are clipped to the page content
+box, so any margin puts a white frame around the texture. The safe area is padding.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Keep the last two blocks together.&lt;/strong&gt;
+&lt;code&gt;.block:nth-last-child(2) { break-after: avoid }&lt;/code&gt; stops one lonely dish ending up on its
+own page.&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;h2&gt;Measure the output&lt;/h2&gt;
+&lt;p&gt;I cannot look at every page of every theme, so a script opens the finished PDF and fails if anything
+sits within 6mm of the trim or if a page is nearly empty. A theme that does not pass is not
+added.&lt;/p&gt;
+
+&lt;h2&gt;The preview is the real thing&lt;/h2&gt;
+&lt;p&gt;The editor&#39;s preview calls the same render function that produces the PDF. Rebuilding the layout in
+JavaScript would respond faster, and it would drift. The first person to notice the drift
+would be a client.&lt;/p&gt;
+
+&lt;h2&gt;Corrections that stick&lt;/h2&gt;
+&lt;p&gt;Upload a proper photograph of a dish and it is stored under that dish&#39;s name, so every later menu uses
+it. Fix a section title and the correction goes back into the library the enrichment step
+reads from. Generated photos are placeholders until someone does this. A model does not know what
+your kitchen&#39;s food looks like.&lt;/p&gt;
+&lt;p&gt;And some text never goes near a model. Terms and conditions are copied word for word.&lt;/p&gt;</content>
     <category term="pdf"/>
     <category term="css"/>
     <category term="python"/>
@@ -79,7 +301,56 @@
     <link href="https://krishkrkashyap.github.io/blog/fifo-stock-you-can-trace.html"/>
     <id>https://krishkrkashyap.github.io/blog/fifo-stock-you-can-trace.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
+    <published>2026-12-24T00:00:00.000Z</published>
     <summary>Production control for a food factory: why stock is a list of batches and not a number, a small pure FIFO function, and a Prisma transaction trap worth knowing.</summary>
+    <content type="html">&lt;p&gt;If a batch of gravy has a problem, a food factory has to answer one question quickly: where did
+it go? A stock table with a single quantity column cannot answer it. The number was changed, and
+the history went with it.&lt;/p&gt;
+
+&lt;h2&gt;Stock is a list of layers&lt;/h2&gt;
+&lt;p&gt;In the production system I built, each day&#39;s output creates a layer with a production date and an
+available quantity. Dispatch takes from layers, oldest first, and records which layer each
+line came from. The total on hand is a sum. Tracing a batch is a query.&lt;/p&gt;
+
+&lt;h2&gt;The rule fits in one function&lt;/h2&gt;
+&lt;pre&gt;&lt;code&gt;const ordered = [...layers].sort((a, b) =&gt;
+  a.productionDate.getTime() - b.productionDate.getTime() ||
+  a.id.localeCompare(b.id));
+
+for (const layer of ordered) {
+  if (remaining &amp;lt;= 0) break;
+  const take = round(Math.min(layer.availableQty, remaining));
+  if (take &amp;lt;= 0) continue;
+  allocations.push({ layerId: layer.id, qty: take });
+  remaining = round(remaining - take);
+}&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;It has no database access, so testing it is trivial. Two small things in it took thought.&lt;/p&gt;
+&lt;p&gt;The second sort key matters. Two layers made on the same day would otherwise come out in
+whatever order the query returned, and the same request could give two different answers.&lt;/p&gt;
+&lt;p&gt;The rounding matters too. Quantities are decimals, and taking 0.1 and then 0.2 from a request for 0.3
+leaves a tiny remainder. Without rounding, the loop allocates a third layer for a hair of
+stock.&lt;/p&gt;
+
+&lt;h2&gt;The function decides, the lock protects&lt;/h2&gt;
+&lt;p&gt;Two dispatchers can press the button together. A pure function cannot help with that, so the
+transaction starts by locking every layer it might touch with &lt;code&gt;SELECT ... FOR UPDATE&lt;/code&gt;. It
+takes them in one statement and always in the same order. Locking product by product would let two
+dispatches grab them in opposite orders and wait for each other forever.&lt;/p&gt;
+
+&lt;h2&gt;Returning is committing&lt;/h2&gt;
+&lt;p&gt;This one is easy to miss. In a Prisma interactive transaction, throwing rolls back. Returning
+commits, even when what you return is an error:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;await db.$transaction(async (tx) =&gt; {
+  await tx.dispatch.create({ data });
+  if (shortfall) return { error: &#39;Not enough stock&#39; }; // the dispatch is saved
+});&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;So every check comes before the first write, or the code throws. It is now a written rule in the
+repository.&lt;/p&gt;
+
+&lt;h2&gt;Blank is not zero&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;Number(&#39;&#39;)&lt;/code&gt; is 0, and so is &lt;code&gt;z.coerce.number()&lt;/code&gt; on an empty field. For a
+quantity, zero is a legal value, so a cleared box would be saved as &quot;none produced&quot; with no
+error at all. Required numbers go through a helper that treats blank as missing.&lt;/p&gt;</content>
     <category term="inventory"/>
     <category term="typescript"/>
     <category term="prisma"/>
@@ -92,19 +363,94 @@
     <link href="https://krishkrkashyap.github.io/blog/fingerprints-that-never-leave-the-device.html"/>
     <id>https://krishkrkashyap.github.io/blog/fingerprints-that-never-leave-the-device.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
+    <published>2026-12-24T00:00:00.000Z</published>
     <summary>Design notes for an offline-first Android attendance kiosk: on-device matching, a punch queue, and a server that does not trust the client about location.</summary>
+    <content type="html">&lt;p&gt;You can reset a password. You cannot reset a finger. That was the starting point for an
+attendance kiosk I built for Android, with a USB fingerprint reader attached: whatever else
+the system does, it should not create a central database of fingerprints.&lt;/p&gt;
+
+&lt;h2&gt;What the server knows&lt;/h2&gt;
+&lt;p&gt;Templates are captured on the kiosk and stored in its local Room database. Matching happens there.
+The server receives an employee number, a time and a location. For enrolment it gets a reference
+string, which is a marker for record keeping and contains nothing biometric.&lt;/p&gt;
+&lt;p&gt;If someone copied the whole backend, they would have an attendance log and no fingerprints.&lt;/p&gt;
+
+&lt;h2&gt;One against many, on a phone&lt;/h2&gt;
+&lt;p&gt;The reader&#39;s SDK compares one template with another. Identification means comparing the new
+capture with every enrolled person and keeping the best score, provided it passes a threshold. For
+the few hundred people the kiosk is designed for, a plain loop is enough. There is no index and no
+clever search, and I would only add one if a measurement asked for it.&lt;/p&gt;
+&lt;p&gt;Below the threshold, the screen says the person was not found and asks them to try again. Guessing the
+nearest colleague would be worse than failing.&lt;/p&gt;
+
+&lt;h2&gt;The network is optional&lt;/h2&gt;
+&lt;p&gt;Capture, matching and the location check all work with no connection. Punches go into a local
+queue and a WorkManager job sends them once the network is back. The queue keeps the time of the
+punch itself, so a delayed upload does not make anyone late.&lt;/p&gt;
+
+&lt;h2&gt;The kiosk advises, the server decides&lt;/h2&gt;
+&lt;p&gt;The app works out the distance from the site so it can respond immediately. The server then calculates
+it again from the coordinates and makes the actual decision. A client that says &quot;I am in range&quot;
+is only making a claim.&lt;/p&gt;
+
+&lt;h2&gt;Hardware behind an interface&lt;/h2&gt;
+&lt;p&gt;The scanner sits behind a small interface with four methods: start, capture, compare, release.
+A fake version lets every other part be tested on a laptop: the matching, the queue, the
+location maths and the sync. Only the thin wrapper around the vendor&#39;s SDK needs the physical
+reader on the desk.&lt;/p&gt;
+&lt;p&gt;That split also makes it honest about what tests can prove. The match threshold is a
+sensible starting value, and the right one comes from trying real fingers, including wet and
+floury ones.&lt;/p&gt;</content>
     <category term="android"/>
     <category term="kotlin"/>
     <category term="privacy"/>
     <category term="biometrics"/>
-    <category term="offline-first"/>
+    <category term="offlinefirst"/>
   </entry>
   <entry>
     <title>Half a million sales rows in one HTML file</title>
     <link href="https://krishkrkashyap.github.io/blog/half-a-million-rows-in-the-browser.html"/>
     <id>https://krishkrkashyap.github.io/blog/half-a-million-rows-in-the-browser.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
+    <published>2026-12-24T00:00:00.000Z</published>
     <summary>A sales dashboard with no server, no database and no upload. Why the browser was the right place for the data, and how to label orders the data cannot classify.</summary>
+    <content type="html">&lt;p&gt;The request was ordinary: charts over the group&#39;s order history, with filters. The usual answer
+is a database, an import job, an API, a login and somewhere to host it all. I shipped a single
+HTML file.&lt;/p&gt;
+
+&lt;h2&gt;The data stays where it is&lt;/h2&gt;
+&lt;p&gt;You open the page, choose the CSV export, and the charts appear. The file is about 92MB with
+521,000 rows. PapaParse reads it in chunks and Chart.js draws from arrays in memory. After a few
+seconds of parsing, the filters for branch, segment, order type, month and payment drive every
+chart.&lt;/p&gt;
+&lt;p&gt;The best part is what does not happen. Commercial data is never uploaded, so there is no server
+holding it, no access list to maintain and no backup to protect.&lt;/p&gt;
+
+&lt;h2&gt;When this is the wrong idea&lt;/h2&gt;
+&lt;p&gt;It suits a few people looking at an export now and then. If fifty people needed live numbers on
+their phones, I would build the server. It is worth asking how many people will really open the
+thing before choosing the architecture.&lt;/p&gt;
+
+&lt;h2&gt;The question the data could not answer&lt;/h2&gt;
+&lt;p&gt;The team wanted bakery sales against restaurant sales. The export has one row per order and no
+items. The nearest thing is a group name, typed by many hands, with 48 variations. The rule is
+short:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;has &quot;bakery&quot; and &quot;restaurant&quot;   Mixed
+has &quot;bakery&quot;                    Bakery
+has &quot;restaurant&quot;                Restaurant
+anything else                   Other&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Mixed is the interesting one. An order with bread and a main course has one total, and nothing in the
+file says how to divide it. I could have split it in half, or by the average ratio, and the chart
+would have looked complete.&lt;/p&gt;
+&lt;p&gt;It would also have been invented. Mixed stays a segment of its own, at its real size, with a note
+saying why. The honest fix is an export with item-level rows, not a cleverer formula.&lt;/p&gt;
+
+&lt;h2&gt;What I took from it&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;A modern browser is a capable analytics engine for one file.&lt;/li&gt;
+&lt;li&gt;Not collecting data is the cheapest way to protect it.&lt;/li&gt;
+&lt;li&gt;If a number needs an assumption, show the assumption, or show the gap.&lt;/li&gt;
+&lt;/ul&gt;</content>
     <category term="analytics"/>
     <category term="javascript"/>
     <category term="csv"/>
@@ -116,7 +462,43 @@
     <link href="https://krishkrkashyap.github.io/blog/replacing-a-spreadsheet-people-trust.html"/>
     <id>https://krishkrkashyap.github.io/blog/replacing-a-spreadsheet-people-trust.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
+    <published>2026-12-24T00:00:00.000Z</published>
     <summary>How a regression test against the original workbook made a purchase comparison tool credible, and what the spreadsheet had been calculating and ignoring.</summary>
+    <content type="html">&lt;p&gt;The purchasing team compared vendor quotes in Excel. It worked, they trusted it, and it had no
+formulas. Every subtotal, tax and total had been typed in. If a rate changed and somebody forgot a
+cell, nothing would have complained.&lt;/p&gt;
+
+&lt;h2&gt;Agree with the old answer first&lt;/h2&gt;
+&lt;p&gt;Telling people their spreadsheet is fragile does not make them trust your software. Producing the same
+numbers does. So the first test in the project is their own workbook: the same items, the same
+rates, and assertions for every total on the sheet, including the odd paise in the rounding
+line.&lt;/p&gt;
+&lt;p&gt;Once that passed, any later difference was a deliberate change that I could explain, and
+not a new bug in a new system.&lt;/p&gt;
+
+&lt;h2&gt;If it can be computed, it is not a column&lt;/h2&gt;
+&lt;p&gt;People enter quantity, rate, tax and charges. The rest is calculated when it is read and never
+stored. The calculations live in one module with no database access. A stored total is only a
+total that has not gone wrong yet.&lt;/p&gt;
+
+&lt;h2&gt;Tax belongs to the line&lt;/h2&gt;
+&lt;p&gt;The old sheet applied one tax rate to everything. That is fine for a box of switches and wrong for an
+order that mixes packaging, butter and fresh milk. Take 600 at 18%, 2,500 at 5% and 2,800 at 0%. The
+tax is 233. One flat 18% rate gives 1,062.&lt;/p&gt;
+&lt;p&gt;Each line now needs its own rate, and there is no default. Zero has to be entered as zero, because a
+helpful fallback is how a line gets taxed wrongly without anyone noticing.&lt;/p&gt;
+
+&lt;h2&gt;Cheapest is not always first&lt;/h2&gt;
+&lt;p&gt;A vendor who quotes three lines out of thirteen has the lowest total. Ranking that vendor first
+would reward them for skipping the expensive items. Incomplete quotes are scored, shown and left
+unranked, which the old layout had no way to say.&lt;/p&gt;
+
+&lt;h2&gt;The number nobody was reading&lt;/h2&gt;
+&lt;p&gt;The spreadsheet did contain one surprise. A few columns to the right, it worked out what the order
+would cost if each item went to its cheapest vendor. The recommendation at the bottom ignored
+it. The new tool puts that figure next to the single-vendor total and counts each extra vendor&#39;s
+delivery charge, so the team can judge whether a second purchase order is worth the trouble.&lt;/p&gt;
+&lt;p&gt;I did not have to invent the best feature. It was already in the file.&lt;/p&gt;</content>
     <category term="testing"/>
     <category term="typescript"/>
     <category term="purchasing"/>
@@ -128,9 +510,47 @@
     <link href="https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html"/>
     <id>https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
-    <summary>Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.</summary>
-    <category term="apps-script"/>
-    <category term="google-sheets"/>
+    <published>2026-12-24T00:00:00.000Z</published>
+    <summary>Petty cash with four roles, receipts and invoices on Apps Script, at no hosting cost. What it takes to use a spreadsheet as a database responsibly.</summary>
+    <content type="html">&lt;p&gt;Petty cash needs a ledger, receipts, a few roles and a report. It does not need a monthly server
+bill. I built the cashbook on Google Apps Script, with Sheets as the database and Drive for the
+receipts. Hosting costs nothing. The price is that you have to supply the guarantees a real database
+would give you.&lt;/p&gt;
+
+&lt;h2&gt;Two people, one row&lt;/h2&gt;
+&lt;p&gt;A spreadsheet will happily let two requests write to the same place. Adding an entry takes a
+script lock first, so two people saving at once get two rows. It means one new entry at a time,
+which is plenty for petty cash and would not be for a till.&lt;/p&gt;
+
+&lt;h2&gt;Rules live on the server&lt;/h2&gt;
+&lt;p&gt;There are four roles: owner, accountant, manager and user. People only see businesses they have been
+granted. Some rules are about honesty more than access:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Money going out needs a receipt attached. Money coming in does not.&lt;/li&gt;
+&lt;li&gt;Only the owner and the accountant can backdate an entry.&lt;/li&gt;
+&lt;li&gt;An entry created by paying an invoice is locked. You change the invoice.&lt;/li&gt;
+&lt;li&gt;A category that is in use cannot be deleted.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The page hides buttons people cannot use, but that is only politeness. Each rule is checked again
+in the server function, because anyone can call it without the page.&lt;/p&gt;
+
+&lt;h2&gt;The first account&lt;/h2&gt;
+&lt;p&gt;Every system with an admin has to create the first one somehow, and the setup function is
+an easy thing to leave lying around. Here it only works while there are no owners. After the first
+one exists, it refuses. There is nothing to remember to turn off.&lt;/p&gt;
+
+&lt;h2&gt;Testing without Google&lt;/h2&gt;
+&lt;p&gt;Apps Script code is awkward to test, because the interesting objects only exist in Google&#39;s
+runtime. So the logic is kept apart from them. Permission checks, balances and validation are plain
+functions that run under Node on my machine. The thin layer that touches Sheets has its own
+checks inside the script editor.&lt;/p&gt;
+
+&lt;h2&gt;When to stop&lt;/h2&gt;
+&lt;p&gt;Sheets is a good database until it is not. The signs are slow reads as rows pile up, or writers
+waiting on each other. By then you have a working product, real users and a clear schema, which
+is a far better starting point for PostgreSQL than a blank page.&lt;/p&gt;</content>
+    <category term="appsscript"/>
+    <category term="googlesheets"/>
     <category term="permissions"/>
     <category term="accounting"/>
     <category term="testing"/>
@@ -140,7 +560,115 @@
     <link href="https://krishkrkashyap.github.io/blog/money-in-integer-paise.html"/>
     <id>https://krishkrkashyap.github.io/blog/money-in-integer-paise.html</id>
     <updated>2026-10-12T00:00:00.000Z</updated>
-    <summary>Why a restaurant POS stores every amount as an integer number of paise, why tax rates are basis points rather than percentages, and the rounding rule that keeps a printed bill reconciling with the ledger.</summary>
+    <published>2026-10-12T00:00:00.000Z</published>
+    <summary>Why a restaurant POS stores amounts as integer paise and tax rates as basis points, and the rounding rule that keeps a printed bill matching the ledger.</summary>
+    <content type="html">&lt;p&gt;Every billing system I have replaced had the same bug waiting in it, and it is always
+the same bug: an amount stored as a floating-point number.&lt;/p&gt;
+
+&lt;p&gt;The canonical demonstration costs one line:&lt;/p&gt;
+
+&lt;pre&gt;&lt;code&gt;0.1 + 0.2 === 0.3   // false
+0.1 + 0.2           // 0.30000000000000004&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;This is not a JavaScript quirk. IEEE 754 binary floating point cannot represent
+one tenth exactly, for the same reason decimal cannot represent one third exactly. Any
+language using doubles has it. The usual response is to round at the end and move on,
+and for a while that works, because a single bill is small and the error hides below the
+smallest coin.&lt;/p&gt;
+
+&lt;p&gt;It stops working when you sum. A till doing a few thousand lines a day across twelve
+outlets accumulates those errors into a figure that is visible in the day&#39;s closing
+balance and impossible to explain to an accountant. The error is never large. It is
+simply unaccountable, which is worse.&lt;/p&gt;
+
+&lt;h2&gt;Store the smallest unit as an integer&lt;/h2&gt;
+
+&lt;p&gt;In &lt;code&gt;k-pos&lt;/code&gt;, the offline-first POS I built to replace a paid SaaS till, no
+amount is ever a decimal. Every amount is an integer count of &lt;strong&gt;paise&lt;/strong&gt; —
+the smallest unit of Indian currency, one hundredth of a rupee.&lt;/p&gt;
+
+&lt;pre&gt;&lt;code&gt;// ₹249.50 is not 249.50
+const price = 24950;  // paise, always an integer&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;Integers add and multiply exactly. A sum of ten thousand integer line amounts is
+exact. The rendering layer divides by 100 once, at the very last moment, purely to put
+a string in front of a human. Nothing downstream of that string is ever read back as a
+number.&lt;/p&gt;
+
+&lt;p&gt;SQLite made this easy to enforce: the column is &lt;code&gt;INTEGER&lt;/code&gt;, so a decimal
+cannot be written even by accident. A schema constraint is worth more than a convention,
+because the convention only holds while everybody remembers it.&lt;/p&gt;
+
+&lt;h2&gt;Tax rates are basis points, not percentages&lt;/h2&gt;
+
+&lt;p&gt;The same reasoning applies one level up. GST in India is 5%, 12%, 18% — but a
+restaurant also deals with per-item cess and composite rates that are not whole numbers.
+Storing &lt;code&gt;0.05&lt;/code&gt; as a rate reintroduces exactly the problem we just removed.&lt;/p&gt;
+
+&lt;p&gt;So rates are stored in &lt;strong&gt;basis points&lt;/strong&gt;: one basis point is one
+hundredth of one percent.&lt;/p&gt;
+
+&lt;pre&gt;&lt;code&gt;// 5% = 500 bp, 18% = 1800 bp, 2.5% = 250 bp
+const GST_5  = 500;
+const GST_18 = 1800;
+
+function taxOn(amountPaise: number, rateBp: number): number {
+  // multiply first, divide last — never the reverse
+  return Math.round((amountPaise * rateBp) / 10_000);
+}&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;The ordering in that function is the whole point. &lt;code&gt;amount * rate / 10000&lt;/code&gt;
+keeps full integer precision until the single division. &lt;code&gt;amount * (rate / 10000)&lt;/code&gt;
+computes a float first and hands you back the problem you were avoiding.&lt;/p&gt;
+
+&lt;h2&gt;Round once, and define which way&lt;/h2&gt;
+
+&lt;p&gt;There is exactly one rounding step, in &lt;code&gt;taxOn&lt;/code&gt;, and it needs a stated
+rule. I use half-up, because that is what the tax authority&#39;s own worked examples use,
+and because a bill that disagrees with the inspector&#39;s arithmetic is a conversation you
+do not want to have.&lt;/p&gt;
+
+&lt;p&gt;Banker&#39;s rounding — half-to-even — is better for statistical neutrality over very
+large sample sizes. It is the wrong choice here. Matching the regulator beats matching
+the textbook.&lt;/p&gt;
+
+&lt;p&gt;The rule that matters more than which rounding you pick: &lt;strong&gt;round once&lt;/strong&gt;.
+If tax is rounded per line and the lines are then summed, the bill total can differ from
+tax computed on the order total. Both numbers are defensible, they are just not equal,
+and whichever one you print is the one you must store. I round per line, because that
+is what appears on the printed bill, and the stored total is the sum of the stored
+lines. The invariant is that the ledger reproduces the paper.&lt;/p&gt;
+
+&lt;h2&gt;Price snapshots&lt;/h2&gt;
+
+&lt;p&gt;One more thing that looks unrelated and is not. An order line does not hold a
+foreign key to the current price of an item. It holds a &lt;em&gt;copy&lt;/em&gt; of the price at
+the moment the line was created.&lt;/p&gt;
+
+&lt;p&gt;If it held a reference, then raising the price of a samosa tomorrow would silently
+rewrite every historical bill that contained one. Last month&#39;s sales report would change
+value every time the menu changed. I have seen this in production systems and the
+symptom is always the same: a report that was correct on Monday is different on Friday,
+and nobody can say why.&lt;/p&gt;
+
+&lt;p&gt;Snapshot the price. The storage cost is a few bytes per line. The alternative is a
+ledger that is not a ledger.&lt;/p&gt;
+
+&lt;h2&gt;What this buys&lt;/h2&gt;
+
+&lt;p&gt;None of this is clever. It is a set of boring decisions taken early:&lt;/p&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;integers in the smallest unit, enforced by the column type&lt;/li&gt;
+  &lt;li&gt;rates as basis points, multiply before you divide&lt;/li&gt;
+  &lt;li&gt;one rounding step, half-up, documented&lt;/li&gt;
+  &lt;li&gt;prices copied into the order, never referenced&lt;/li&gt;
+&lt;/ul&gt;
+
+&lt;p&gt;The payoff is that the day&#39;s totals reconcile exactly, every day, without anyone
+needing to investigate a two-rupee discrepancy. In a system handling money, &quot;exactly&quot;
+is the only acceptable tolerance — not because two rupees matters, but because an
+unexplained two rupees means you do not know what your system is doing.&lt;/p&gt;</content>
     <category term="money"/>
     <category term="typescript"/>
     <category term="pos"/>
@@ -152,10 +680,100 @@
     <link href="https://krishkrkashyap.github.io/blog/mcp-server-over-a-pos.html"/>
     <id>https://krishkrkashyap.github.io/blog/mcp-server-over-a-pos.html</id>
     <updated>2026-12-24T00:00:00.000Z</updated>
-    <summary>How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of so the model does not.</summary>
+    <published>2026-09-28T00:00:00.000Z</published>
+    <summary>How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of.</summary>
+    <content type="html">&lt;p&gt;Before this, answering a question about the business meant writing a script. &quot;What did we
+throw away yesterday, and where&quot; meant pulling the POS API, reshaping the rows and printing a
+table. The script was then thrown away, because the next question was slightly different.&lt;/p&gt;
+
+&lt;p&gt;That is a lot of work to answer a question that a person could ask in one sentence. So I
+built a &lt;strong&gt;Model Context Protocol server&lt;/strong&gt; over the Petpooja POS cloud, and now the
+question &lt;em&gt;is&lt;/em&gt; the one sentence.&lt;/p&gt;
+
+&lt;h2&gt;What MCP actually is&lt;/h2&gt;
+
+&lt;p&gt;MCP is a protocol for handing a model a set of callable tools, each with a declared schema
+for its arguments. The model does not see your API. It sees a menu of named operations with
+typed parameters, and it picks one.&lt;/p&gt;
+
+&lt;p&gt;The plumbing is the easy part. The server is TypeScript on the official SDK, it runs over
+standard input and output, and the arguments are described with Zod. The interesting part is
+deciding what the server takes care of, so that the model does not have to.&lt;/p&gt;
+
+&lt;h2&gt;Twelve tools&lt;/h2&gt;
+
+&lt;pre&gt;&lt;code&gt;read     list_outlets  get_stock  get_purchases  get_sales  get_orders
+write    create_purchase  create_purchase_return  create_sale
+         create_sales_return  create_transfer  create_raw_material
+check    validate_purchase_order&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;They stay close to the API, one tool for each thing it can do. That keeps the server small
+and easy to reason about. It also has a cost, which I come back to at the end.&lt;/p&gt;
+
+&lt;h2&gt;Keep the quirks inside the server&lt;/h2&gt;
+
+&lt;p&gt;Every vendor API has rules you only learn by getting them wrong. This one hands out fifty
+records at a time and expects you to ask again with the last ID. Ask for stock on 6 May and you
+get the close of 5 May. Some calls want a date with the year first, others with the day first.&lt;/p&gt;
+
+&lt;p&gt;Paging can be hidden completely. The server follows the last ID until a short page arrives,
+up to a hundred pages, so the model makes one call and gets the whole range. The date rules cannot be hidden, because
+the model is the one choosing the date. They are written into each tool&#39;s description, which is
+the one piece of documentation a model always reads.&lt;/p&gt;
+
+&lt;h2&gt;Let people name things the way they talk&lt;/h2&gt;
+
+&lt;p&gt;The API identifies a branch by a code. People use its name, and they are not careful about
+it. So names are compared with case, spaces and punctuation stripped out:&lt;/p&gt;
+
+&lt;pre&gt;&lt;code&gt;const clean = (s) =&amp;gt; s.trim().toLowerCase().replace(/[^a-z0-9]+/g, &#39;&#39;);
+
+clean(&#39;North Branch&#39;)    // northbranch
+clean(&#39;north-branch &#39;)   // northbranch&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;When nothing matches, the error lists the names that would have worked. This matters more
+than it does in ordinary code, because the caller is a language model. A message that names the
+valid options is something it can read and correct in one turn. An empty result that gets
+reported as &quot;no wastage yesterday&quot; is how a confidently wrong answer ends up in front of a
+business owner.&lt;/p&gt;
+
+&lt;h2&gt;Reading is wide, writing is narrow&lt;/h2&gt;
+
+&lt;p&gt;Ask for stock without naming a branch and the server asks all of them at once, then labels
+each answer with the branch it came from.&lt;/p&gt;
+
+&lt;p&gt;Writes do not work that way. Six of the tools create records: purchases, sales, returns,
+transfers and new raw materials. Each of those goes to exactly one branch, and a request to
+write to all of them is refused. The risk is not symmetric. A wrong read wastes a minute. A
+wrong write leaves a ledger that somebody has to repair by hand.&lt;/p&gt;
+
+&lt;p&gt;The server has no approval step of its own. MCP clients can ask a person before they run a
+tool, and for these six that prompt should stay on. A
+&lt;a href=&quot;https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html&quot;&gt;vendor payment bot&lt;/a&gt; I built goes further: it
+drafts every message, and nothing is sent until someone approves it.&lt;/p&gt;
+
+&lt;h2&gt;What it does not do yet&lt;/h2&gt;
+
+&lt;p&gt;The read tools return records, not answers. One day at one branch is a comfortable amount of
+text for a model. A quarter across every branch is not, and a model is a bad place to do a
+&lt;code&gt;GROUP BY&lt;/code&gt;. Tools shaped like the questions people ask, such as wastage by branch,
+would do the adding up first and return ten lines in place of thousands.&lt;/p&gt;
+
+&lt;p&gt;That is the lesson, and it transfers to any agent you build: &lt;strong&gt;a tool should return an
+answer, not a dataset&lt;/strong&gt;. If the model has to aggregate what you handed back, you drew the
+boundary one level too low.&lt;/p&gt;
+
+&lt;h2&gt;What changed&lt;/h2&gt;
+
+&lt;p&gt;A question that used to need a script now needs a sentence. More useful than the speed,
+people now ask questions they previously would not have bothered to ask, because the cost of
+asking fell to roughly zero.&lt;/p&gt;
+
+&lt;p&gt;That is the actual return on an MCP server. Not that it answers faster, but that it changes
+which questions are worth asking.&lt;/p&gt;</content>
     <category term="mcp"/>
     <category term="llm"/>
-    <category term="ai-agents"/>
+    <category term="aiagents"/>
     <category term="typescript"/>
     <category term="pos"/>
   </entry>
@@ -164,8 +782,102 @@
     <link href="https://krishkrkashyap.github.io/blog/the-leak-that-was-not-in-the-data.html"/>
     <id>https://krishkrkashyap.github.io/blog/the-leak-that-was-not-in-the-data.html</id>
     <updated>2026-09-05T00:00:00.000Z</updated>
-    <summary>A year of restaurant transaction data through a staged pandas pipeline. The price integrity was high, the discounting was clean, and the real finding was a category of transaction that no control was watching at all.</summary>
-    <category term="data-engineering"/>
+    <published>2026-09-05T00:00:00.000Z</published>
+    <summary>A year of restaurant transactions through a staged pandas pipeline. Prices were clean. The real finding was a kind of transaction no control was watching.</summary>
+    <content type="html">&lt;p&gt;I was asked a narrow question: where is the margin going? Twelve outlets, a year of
+transactions, and a gross margin that did not match what the menu costing said it should
+be.&lt;/p&gt;
+
+&lt;p&gt;The assumption going in — mine as much as anyone&#39;s — was that the answer would be
+discounting. It usually is. Someone is giving away too much, and once you quantify it
+you tighten the policy and recover the difference.&lt;/p&gt;
+
+&lt;p&gt;That is not what the data said.&lt;/p&gt;
+
+&lt;h2&gt;The pipeline&lt;/h2&gt;
+
+&lt;p&gt;A year of line-item data across twelve outlets is not large by any serious standard,
+but it is large enough that iterating on a CSV is miserable. The pipeline is staged, and
+each stage writes Parquet:&lt;/p&gt;
+
+&lt;pre&gt;&lt;code&gt;raw/       immutable export, never touched again
+clean/     typed, deduplicated, canonical outlet and item names
+joined/    lines joined to costing and category masters
+features/  per-line margin, discount, void and modifier flags&lt;/code&gt;&lt;/pre&gt;
+
+&lt;p&gt;Each stage reads the previous one and writes a new directory. Nothing mutates in
+place. When — not if — a mapping turns out to be wrong, you fix that stage and re-run
+forward, and you still have the original to prove what the source actually said.&lt;/p&gt;
+
+&lt;p&gt;Parquet rather than CSV for the obvious reason: columnar, typed, and about a tenth of
+the size, so a stage re-runs in seconds and you stay willing to re-run it. A slow
+pipeline quietly discourages you from checking your own work.&lt;/p&gt;
+
+&lt;p&gt;The canonicalisation stage was the one that mattered most and looked least
+interesting. The same item was spelled four ways across outlets. Until those collapse
+into one name, every aggregate downstream is wrong in a way that is invisible — it does
+not error, it just under-counts.&lt;/p&gt;
+
+&lt;h2&gt;What came back clean&lt;/h2&gt;
+
+&lt;p&gt;Price integrity at the till was high. The price charged matched the price on the menu
+in the overwhelming majority of lines, and the exceptions were explainable — genuine
+authorised overrides, concentrated in a small number of shifts.&lt;/p&gt;
+
+&lt;p&gt;Discounting was within policy. Voids were unremarkable. Wastage was real but roughly
+what the kitchen already believed it to be.&lt;/p&gt;
+
+&lt;p&gt;Each of these was a hypothesis, and each came back negative. That is a result, and it
+is worth stating plainly rather than quietly moving on, because &quot;we checked and it is
+fine&quot; is information the business did not previously have about its own controls.&lt;/p&gt;
+
+&lt;h2&gt;The finding&lt;/h2&gt;
+
+&lt;p&gt;The leakage was not in any of the categories anyone was watching. It was in a class of
+transaction that &lt;strong&gt;no control existed for at all&lt;/strong&gt; — not a control that was
+failing, a control that had never been written. It did not appear in any report, because
+no report had a line for it. It was not an exception, because nothing had defined it as
+one.&lt;/p&gt;
+
+&lt;p&gt;The reason it took a full pipeline to find is that it was invisible in aggregate. At
+the level anybody normally looks — daily totals per outlet — it is a rounding error. It
+only becomes visible when you have every line for a year in one place and go looking for
+transaction shapes that no rule covers.&lt;/p&gt;
+
+&lt;p&gt;I am not going to detail the mechanism, because it is a live operational matter for
+the business. The transferable part is the method, and it is this: &lt;strong&gt;auditing the
+controls you have will never find the thing you have no control for.&lt;/strong&gt; You have
+to enumerate transaction types from the data itself and then ask which of them anything
+is actually watching. The gap is the finding.&lt;/p&gt;
+
+&lt;h2&gt;Shipping a finding, not a report&lt;/h2&gt;
+
+&lt;p&gt;The thing I would do differently in every previous analysis I have written: do not
+stop at the number.&lt;/p&gt;
+
+&lt;p&gt;A document saying &quot;approximately this much is leaking through this mechanism&quot; is
+read, agreed with, and filed. Nothing changes, because nobody was given anything to
+run.&lt;/p&gt;
+
+&lt;p&gt;So the deliverable was three things:&lt;/p&gt;
+
+&lt;ol&gt;
+  &lt;li&gt;the quantified finding, with the method written out so it can be challenged&lt;/li&gt;
+  &lt;li&gt;a monitoring specification — what to watch, at what threshold, and who sees it&lt;/li&gt;
+  &lt;li&gt;a runnable control script implementing that specification against live data&lt;/li&gt;
+&lt;/ol&gt;
+
+&lt;p&gt;The third item is what makes the first two matter. An audit that ends in a PDF
+describes a problem once. An audit that ends in a script that runs every week is a
+control, and the next instance gets caught in days rather than in next year&#39;s audit.&lt;/p&gt;
+
+&lt;h2&gt;The general version&lt;/h2&gt;
+
+&lt;p&gt;Stage your pipeline and keep every stage on disk. Canonicalise before you aggregate,
+or your aggregates lie quietly. State your negative results — proving the controls work
+is a finding. And finish by handing over something that runs, not something that is
+read.&lt;/p&gt;</content>
+    <category term="dataengineering"/>
     <category term="pandas"/>
     <category term="forensics"/>
     <category term="audit"/>

@@ -23,8 +23,12 @@ const KIND = {
   AI: ['Facial Recognition', 'LLM Research'],
   Finance: ['XTS', 'Charting', 'Trading Strategy', 'Tradesheet', 'Prodigy', 'Sales Analytics', 'POS-to-Tally', 'Purchase Comparison'],
 };
-// Archive projects with an article about them.
+// Projects with an article about them.
 const POST_FOR = {
+  'WhatsApp AI Operations': 'whatsapp-task-bot-for-500-staff',
+  'Petpooja POS MCP': 'mcp-server-over-a-pos',
+  'Production ERP': 'fifo-stock-you-can-trace',
+  'Margin-Leakage': 'the-leak-that-was-not-in-the-data',
   'POS-to-Tally': 'tally-remoteid-does-not-deduplicate',
   'Purchase Comparison': 'replacing-a-spreadsheet-people-trust',
   'Sales Analytics': 'half-a-million-rows-in-the-browser',
@@ -310,3 +314,4 @@ module.exports = function buildHome(D, POSTS, esc) {
 </html>
 `;
 };
+module.exports.postFor = postFor;

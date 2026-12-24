@@ -23,6 +23,7 @@ home-head.tpl  homepage <head>: meta tags and structured data
 posts.js      blog post content
 photos.json   gallery manifest
 build-seo.js  generates index.html, resume.html, blog/*.html, photos.html, sitemap.xml
+build-cards.py  draws the picture shown when an article is shared (optional)
 ```
 
 Regenerate the static pages after editing any source file:

@@ -4,16 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Google Sheets as a database for petty cash — Krish Kumar</title>
-<meta name="description" content="Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.">
+<meta name="description" content="Petty cash with four roles, receipts and invoices on Apps Script, at no hosting cost. What it takes to use a spreadsheet as a database responsibly.">
 <link rel="canonical" href="https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Krish Kumar">
 <meta name="keywords" content="apps-script, google-sheets, permissions, accounting, testing">
 <meta property="og:type" content="article">
 <meta property="og:title" content="A multi-user cashbook on Google Sheets, taken seriously">
-<meta property="og:description" content="Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.">
+<meta property="og:description" content="Petty cash with four roles, receipts and invoices on Apps Script, at no hosting cost. What it takes to use a spreadsheet as a database responsibly.">
 <meta property="og:url" content="https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html">
-<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/cards/a-cashbook-on-google-sheets.jpg">
 <meta property="article:author" content="Krish Kumar">
 <meta property="article:published_time" content="2026-12-24">
 <meta property="article:tag" content="apps-script">
@@ -24,41 +24,67 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@krishkrkashyap">
 <meta name="twitter:title" content="A multi-user cashbook on Google Sheets, taken seriously">
-<meta name="twitter:description" content="Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.">
-<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta name="twitter:description" content="Petty cash with four roles, receipts and invoices on Apps Script, at no hosting cost. What it takes to use a spreadsheet as a database responsibly.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/cards/a-cashbook-on-google-sheets.jpg">
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "A multi-user cashbook on Google Sheets, taken seriously",
-  "description": "Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.",
-  "datePublished": "2026-12-24",
-  "dateModified": "2026-12-24",
-  "keywords": "apps-script, google-sheets, permissions, accounting, testing",
-  "url": "https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html",
-  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html",
-  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
-  "inLanguage": "en",
-  "author": {
-    "@type": "Person",
-    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
-    "name": "Krish Kumar",
-    "alternateName": "krishkrkashyap",
-    "url": "https://krishkrkashyap.github.io/",
-    "jobTitle": "AI Engineer",
-    "sameAs": [
-      "https://github.com/krishkrkashyap",
-      "https://linkedin.com/in/krishkrkashyap",
-      "https://x.com/krishkrkashyap",
-      "https://instagram.com/krishkrkashyap",
-      "https://www.facebook.com/krishkrkashyap",
-      "https://in.pinterest.com/krishkrkashyap"
-    ]
+[
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "A multi-user cashbook on Google Sheets, taken seriously",
+    "description": "Petty cash with four roles, receipts and invoices on Apps Script, at no hosting cost. What it takes to use a spreadsheet as a database responsibly.",
+    "datePublished": "2026-12-24",
+    "dateModified": "2026-12-24",
+    "keywords": "apps-script, google-sheets, permissions, accounting, testing",
+    "url": "https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html",
+    "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html",
+    "image": "https://krishkrkashyap.github.io/assets/cards/a-cashbook-on-google-sheets.jpg",
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+      "name": "Krish Kumar",
+      "alternateName": "krishkrkashyap",
+      "url": "https://krishkrkashyap.github.io/",
+      "jobTitle": "AI Engineer",
+      "sameAs": [
+        "https://github.com/krishkrkashyap",
+        "https://linkedin.com/in/krishkrkashyap",
+        "https://x.com/krishkrkashyap",
+        "https://instagram.com/krishkrkashyap",
+        "https://www.facebook.com/krishkrkashyap",
+        "https://in.pinterest.com/krishkrkashyap"
+      ]
+    },
+    "publisher": {
+      "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+    }
   },
-  "publisher": {
-    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Krish Kumar",
+        "item": "https://krishkrkashyap.github.io/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Writing",
+        "item": "https://krishkrkashyap.github.io/blog/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "A multi-user cashbook on Google Sheets, taken seriously",
+        "item": "https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html"
+      }
+    ]
   }
-}
+]
 </script>
 <style>
   @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }

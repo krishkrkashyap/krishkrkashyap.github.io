@@ -13,7 +13,7 @@ const POSTS = [
     searchTitle: 'A WhatsApp task bot for 500 staff, in FastAPI',
     date: '2026-12-24',
     description:
-      'How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions from company documents, and keeps running when no model is available.',
+      'How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions and keeps running when no model is available.',
     tags: ['whatsapp', 'llm', 'agents', 'fastapi', 'pgvector', 'nlu'],
     body: `
 <p>Restaurant staff do not sit at desks. Ask a kitchen to log in to a task manager and you
@@ -182,7 +182,7 @@ moving one milestone moves everything anchored to it.</p>
     title: 'Fuzzy matching should suggest, never decide',
     date: '2026-12-24',
     description:
-      'A bot that tells vendors their payment was released has to message the right person once. The matching rules, the approval step, and what to do when a send times out.',
+      'A bot that tells vendors their payment was released must message the right person once. Matching rules, the approval step, and what to do when a send times out.',
     tags: ['automation', 'typescript', 'correctness', 'whatsapp', 'sqlite'],
     body: `
 <p>The accounts team releases a batch of payments, then someone tells each vendor. It is slow,
@@ -483,7 +483,7 @@ delivery charge, so the team can judge whether a second purchase order is worth 
     searchTitle: 'Google Sheets as a database for petty cash',
     date: '2026-12-24',
     description:
-      'Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.',
+      'Petty cash with four roles, receipts and invoices on Apps Script, at no hosting cost. What it takes to use a spreadsheet as a database responsibly.',
     tags: ['apps-script', 'google-sheets', 'permissions', 'accounting', 'testing'],
     body: `
 <p>Petty cash needs a ledger, receipts, a few roles and a report. It does not need a monthly server
@@ -531,7 +531,7 @@ is a far better starting point for PostgreSQL than a blank page.</p>
     searchTitle: 'Store money as integer paise, not floats',
     date: '2026-10-12',
     description:
-      'Why a restaurant POS stores every amount as an integer number of paise, why tax rates are basis points rather than percentages, and the rounding rule that keeps a printed bill reconciling with the ledger.',
+      'Why a restaurant POS stores amounts as integer paise and tax rates as basis points, and the rounding rule that keeps a printed bill matching the ledger.',
     tags: ['money', 'typescript', 'pos', 'correctness', 'rounding'],
     body: `
 <p>Every billing system I have replaced had the same bug waiting in it, and it is always
@@ -651,7 +651,7 @@ unexplained two rupees means you do not know what your system is doing.</p>
     date: '2026-09-28',
     updated: '2026-12-24',
     description:
-      'How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of so the model does not.',
+      'How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of.',
     tags: ['mcp', 'llm', 'ai-agents', 'typescript', 'pos'],
     body: `
 <p>Before this, answering a question about the business meant writing a script. "What did we
@@ -752,7 +752,7 @@ which questions are worth asking.</p>
     searchTitle: 'A restaurant margin audit with pandas',
     date: '2026-09-05',
     description:
-      'A year of restaurant transaction data through a staged pandas pipeline. The price integrity was high, the discounting was clean, and the real finding was a category of transaction that no control was watching at all.',
+      'A year of restaurant transactions through a staged pandas pipeline. Prices were clean. The real finding was a kind of transaction no control was watching.',
     tags: ['data-engineering', 'pandas', 'forensics', 'audit', 'parquet'],
     body: `
 <p>I was asked a narrow question: where is the margin going? Twelve outlets, a year of

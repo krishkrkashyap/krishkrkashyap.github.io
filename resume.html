@@ -210,7 +210,7 @@
       <article class="project">
         <h3>WhatsApp AI Operations Assistant</h3>
         <p class="stack">FastAPI · PostgreSQL + pgvector · Redis · APScheduler · Baileys/OpenWA · React · Anthropic · OpenAI · Groq · Gemini</p>
-        <p>Conversational operations agent for ~500 staff who will not install another app. Admins assign work by @mention in a WhatsApp message; staff reply in natural language to complete it, ask questions, or attach photo and document proof. Agentic tool layer of 11 registered tools with per-tool argument schemas and admin-only gating, a recurring SOP engine across five frequency modes with primary and secondary escalation owners, and multi-provider NLU with a keyword fallback that keeps the bot usable when no API key is configured.</p>
+        <p>Conversational operations agent for ~500 staff who will not install another app. Admins assign work by @mention in a WhatsApp message; staff reply in natural language to complete it, ask questions, or attach photo and document proof. Agentic tool layer of 11 registered tools with per-tool argument schemas and admin-only gating, a recurring SOP engine across five frequency modes with primary and secondary escalation owners, and multi-provider NLU with a keyword fallback that keeps the bot usable when no API key is configured. <a href="blog/whatsapp-task-bot-for-500-staff.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>Shagun Catering CRM / ERP</h3>
@@ -220,7 +220,7 @@
       <article class="project">
         <h3>Petpooja POS MCP Server</h3>
         <p class="stack">TypeScript · MCP SDK · Zod · Petpooja POS Cloud</p>
-        <p>Model Context Protocol server exposing a commercial POS platform as schema-validated, AI-callable tools — replacing one-off analysis scripts with a conversational interface over live business data across 14+ inventory and order endpoints.</p>
+        <p>Model Context Protocol server exposing a commercial POS platform as schema-validated, AI-callable tools — replacing one-off analysis scripts with a conversational interface over live business data across 14+ inventory and order endpoints. <a href="blog/mcp-server-over-a-pos.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>ERP with Petpooja POS Integration</h3>
@@ -230,12 +230,12 @@
       <article class="project">
         <h3>Production ERP — Manufacturing Unit</h3>
         <p class="stack">Next.js · TypeScript · Prisma · PostgreSQL · NextAuth · shadcn/ui</p>
-        <p>End-to-end production control on a 22-model schema: versioned recipes, production plans exploded into raw-material demand, and plan-versus-actual consumption. FIFO stock layers with an explicit ledger rather than a mutable quantity column, and dispatch lines allocated back to the specific layer they drew from — which is what makes batch traceability possible.</p>
+        <p>End-to-end production control on a 22-model schema: versioned recipes, production plans exploded into raw-material demand, and plan-versus-actual consumption. FIFO stock layers with an explicit ledger rather than a mutable quantity column, and dispatch lines allocated back to the specific layer they drew from — which is what makes batch traceability possible. <a href="blog/fifo-stock-you-can-trace.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>POS-to-Tally Accounting Bridge</h3>
         <p class="stack">TypeScript · Tally XML Gateway · SQLite</p>
-        <p>Accounting bridge for 12 outlets replacing a paid vendor connector. Emits balanced Tally XML vouchers per payment mode per day with exact-arithmetic money handling, cost-centre allocation and per-day idempotency, behind 11 test suites.</p>
+        <p>Accounting bridge for 12 outlets replacing a paid vendor connector. Emits balanced Tally XML vouchers per payment mode per day with exact-arithmetic money handling, cost-centre allocation and per-day idempotency, behind 11 test suites. <a href="blog/tally-remoteid-does-not-deduplicate.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>k-pos — Offline-First Restaurant POS</h3>
@@ -245,27 +245,27 @@
       <article class="project">
         <h3>Purchase Comparison &amp; Vendor Award Dashboard</h3>
         <p class="stack">Next.js · TypeScript · better-sqlite3 · ExcelJS · React-PDF</p>
-        <p>Replaced the purchasing team&#39;s legacy comparison spreadsheet while reproducing its totals cell for cell — a regression test against the source workbook is what made the migration defensible to the buyers. Vendor ranking per line item with per-slab GST, all derived numbers isolated in a pure, fully tested calculation module with no database access.</p>
+        <p>Replaced the purchasing team&#39;s legacy comparison spreadsheet while reproducing its totals cell for cell — a regression test against the source workbook is what made the migration defensible to the buyers. Vendor ranking per line item with per-slab GST, all derived numbers isolated in a pure, fully tested calculation module with no database access. <a href="blog/replacing-a-spreadsheet-people-trust.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>Sales Analytics Dashboard</h3>
         <p class="stack">JavaScript · In-Browser CSV Parsing · Chart.js</p>
-        <p>Single-file dashboard over the group&#39;s full order history — no server, no database, no upload, so commercial sales data never leaves the machine. Parses a multi-hundred-thousand-row CSV in the browser and drives every chart from a five-way filter, with a bakery-versus-restaurant segmentation derived from order group names and its limits documented honestly.</p>
+        <p>Single-file dashboard over the group&#39;s full order history — no server, no database, no upload, so commercial sales data never leaves the machine. Parses a multi-hundred-thousand-row CSV in the browser and drives every chart from a five-way filter, with a bakery-versus-restaurant segmentation derived from order group names and its limits documented honestly. <a href="blog/half-a-million-rows-in-the-browser.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>Menu Automation Service</h3>
         <p class="stack">FastAPI · python-docx · PyMuPDF · Gotenberg · Python</p>
-        <p>Document pipeline that turns an unstyled Word menu into a designed, photographed client PDF and .docx — with a corpus and photo library that learn from every correction.</p>
+        <p>Document pipeline that turns an unstyled Word menu into a designed, photographed client PDF and .docx — with a corpus and photo library that learn from every correction. <a href="blog/word-menu-to-print-ready-pdf.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>WhatsApp Operations Agent on WA-AKG</h3>
         <p class="stack">Next.js 16 · Baileys · Prisma · TypeScript · MariaDB</p>
-        <p>Extended WA-AKG, an open-source WhatsApp gateway, with an operations agent for live events. Crews work from the chats they already use: tasks tied to milestones, trips, deliveries, attendance, photo proof and escalations, with a dashboard for oversight. The gateway and its REST API belong to the upstream project; the agent, its data model and its screens are my work.</p>
+        <p>Extended WA-AKG, an open-source WhatsApp gateway, with an operations agent for live events. Crews work from the chats they already use: tasks tied to milestones, trips, deliveries, attendance, photo proof and escalations, with a dashboard for oversight. The gateway and its REST API belong to the upstream project; the agent, its data model and its screens are my work. <a href="blog/scheduling-work-around-an-event.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>Biometric Attendance Kiosk</h3>
         <p class="stack">Kotlin · Jetpack Compose · Room · WorkManager · CameraX</p>
-        <p>Attendance kiosk where fingerprint templates never leave the device: on-device 1:N matching, offline punch queueing, and server-side geofence authority rather than trusting the client.</p>
+        <p>Attendance kiosk where fingerprint templates never leave the device: on-device 1:N matching, offline punch queueing, and server-side geofence authority rather than trusting the client. <a href="blog/fingerprints-that-never-leave-the-device.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>Ticket Management System</h3>
@@ -275,7 +275,7 @@
       <article class="project">
         <h3>Cashbook — Petty Cash &amp; Invoicing</h3>
         <p class="stack">Google Apps Script · Google Sheets · Google Drive · Kotlin (Android)</p>
-        <p>Multi-business petty-cash ledger with four-tier role-based access and per-user business grants — zero hosting cost, Sheets as the database and Drive for receipts. Cash-out entries require an attached receipt, enforced server-side; backdating is restricted to owner and accountant; the first-owner bootstrap only runs while zero owners exist, so it cannot be replayed.</p>
+        <p>Multi-business petty-cash ledger with four-tier role-based access and per-user business grants — zero hosting cost, Sheets as the database and Drive for receipts. Cash-out entries require an attached receipt, enforced server-side; backdating is restricted to owner and accountant; the first-owner bootstrap only runs while zero owners exist, so it cannot be replayed. <a href="blog/a-cashbook-on-google-sheets.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>Employee Salary Slip Portal</h3>
@@ -295,7 +295,7 @@
       <article class="project">
         <h3>Margin-Leakage Forensic Audit</h3>
         <p class="stack">Python · Pandas · Parquet · PostgreSQL · Matplotlib</p>
-        <p>Forensic audit across a full year of transaction data using a staged Python/pandas pipeline on Parquet. Quantified recurring leakage, established a high price-integrity rate at the till, and identified material value flowing through controls that did not exist — shipped with a monitoring specification and a runnable control script.</p>
+        <p>Forensic audit across a full year of transaction data using a staged Python/pandas pipeline on Parquet. Quantified recurring leakage, established a high price-integrity rate at the till, and identified material value flowing through controls that did not exist — shipped with a monitoring specification and a runnable control script. <a href="blog/the-leak-that-was-not-in-the-data.html">Read the write-up</a></p>
       </article>
       <article class="project">
         <h3>Facial Recognition Attendance System</h3>

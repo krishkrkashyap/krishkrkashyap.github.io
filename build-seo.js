@@ -21,6 +21,9 @@ const POSTS = new Function(
   fs.readFileSync(path.join(__dirname, 'posts.js'), 'utf8') + ';return POSTS;'
 )().slice().sort((a, b) => b.date.localeCompare(a.date));
 
+const buildHome = require('./home');
+const { postFor } = buildHome;
+
 const SITE = D.siteUrl.replace(/\/$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
 const NL = String.fromCharCode(10);
@@ -51,9 +54,10 @@ ${bullets}
   }).join('\n');
 
   const projHtml = D.projects.map((p) => {
-    const link = p.github
+    const post = postFor(p.name);
+    const link = (post ? ` <a href="blog/${post}.html">Read the write-up</a>` : '') + (p.github
       ? ` <a href="${esc(p.github)}" rel="noopener">Source on GitHub</a>`
-      : '';
+      : '');
     return `      <article class="project">
         <h3>${esc(p.name)}</h3>
         <p class="stack">${p.techStack.map(esc).join(' · ')}</p>
@@ -283,6 +287,9 @@ const related = (p) => POSTS.filter((o) => o !== p)
   .map(([o]) => `    <li><a href="${o.slug}.html">${esc(o.title)}</a></li>`).join('\n');
 
 function buildPost(p) {
+  // the article's own share picture, when there is one
+  const own = `assets/cards/${p.slug}.jpg`;
+  const card = `${SITE}/${fs.existsSync(path.join(__dirname, own)) ? own : 'assets/krish-kumar-og-card.jpg'}`;
   const jsonld = {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -293,7 +300,7 @@ function buildPost(p) {
     keywords: p.tags.join(', '),
     url: `${SITE}/blog/${p.slug}.html`,
     mainEntityOfPage: `${SITE}/blog/${p.slug}.html`,
-    image: `${SITE}/assets/krish-kumar-og-card.jpg`,
+    image: card,
     inLanguage: 'en',
     author: {
       '@type': 'Person',
@@ -305,6 +312,13 @@ function buildPost(p) {
       sameAs: socials,
     },
     publisher: { '@id': `${SITE}/#krish-kumar` },
+  };
+
+  const crumbs = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [['Krish Kumar', `${SITE}/`], ['Writing', `${SITE}/blog/`], [p.title, `${SITE}/blog/${p.slug}.html`]]
+      .map(([name, item], n) => ({ '@type': 'ListItem', position: n + 1, name, item })),
   };
 
   return `<!DOCTYPE html>
@@ -322,7 +336,7 @@ function buildPost(p) {
 <meta property="og:title" content="${esc(p.title)}">
 <meta property="og:description" content="${esc(p.description)}">
 <meta property="og:url" content="${SITE}/blog/${p.slug}.html">
-<meta property="og:image" content="${SITE}/assets/krish-kumar-og-card.jpg">
+<meta property="og:image" content="${card}">
 <meta property="article:author" content="${esc(D.name)}">
 <meta property="article:published_time" content="${p.date}">
 ${p.tags.map((t) => `<meta property="article:tag" content="${esc(t)}">`).join('\n')}
@@ -330,9 +344,9 @@ ${p.tags.map((t) => `<meta property="article:tag" content="${esc(t)}">`).join('\
 <meta name="twitter:creator" content="@${esc(D.handle)}">
 <meta name="twitter:title" content="${esc(p.title)}">
 <meta name="twitter:description" content="${esc(p.description)}">
-<meta name="twitter:image" content="${SITE}/assets/krish-kumar-og-card.jpg">
+<meta name="twitter:image" content="${card}">
 <script type="application/ld+json">
-${JSON.stringify(jsonld, null, 2)}
+${JSON.stringify([jsonld, crumbs], null, 2)}
 </script>
 <style>${PAGE_CSS}</style>
 </head>
@@ -500,8 +514,10 @@ function buildFeed() {
     <link href="${SITE}/blog/${p.slug}.html"/>
     <id>${SITE}/blog/${p.slug}.html</id>
     <updated>${new Date((p.updated || p.date) + 'T00:00:00Z').toISOString()}</updated>
+    <published>${new Date(p.date + 'T00:00:00Z').toISOString()}</published>
     <summary>${esc(p.description)}</summary>
-${p.tags.map((t) => `    <category term="${esc(t)}"/>`).join(NL)}
+    <content type="html">${esc(p.body.trim().replace(/(href|src)="(?!https?:|mailto:|#)([^"]+)"/g, (m, k, u) => `${k}="${new URL(u, `${SITE}/blog/`)}"`))}</content>
+${p.tags.map((t) => `    <category term="${esc(t.replace(/-/g, ''))}"/>`).join(NL)}
   </entry>`).join(NL);
 
   return `<?xml version="1.0" encoding="utf-8"?>
@@ -594,7 +610,7 @@ ${POSTS.map((p) => `  <url>
 const blogDir = path.join(__dirname, 'blog');
 fs.mkdirSync(blogDir, { recursive: true });
 
-fs.writeFileSync(path.join(__dirname, 'index.html'), require('./home')(D, POSTS, esc), 'utf8');
+fs.writeFileSync(path.join(__dirname, 'index.html'), buildHome(D, POSTS, esc), 'utf8');
 fs.writeFileSync(path.join(__dirname, 'resume.html'), buildResume(), 'utf8');
 fs.writeFileSync(path.join(blogDir, 'index.html'), buildBlogIndex(), 'utf8');
 POSTS.forEach((p) => fs.writeFileSync(path.join(blogDir, `${p.slug}.html`), buildPost(p), 'utf8'));
