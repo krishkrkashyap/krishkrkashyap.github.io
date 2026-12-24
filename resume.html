@@ -57,18 +57,20 @@
 }
 </script>
 <style>
-  :root { --ink:#101010; --dim:#555; --line:#e2e2e2; --accent:#0a7d32; --bg:#fff; }
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; }
   @media (prefers-color-scheme: dark) {
-    :root { --ink:#e8e8e8; --dim:#9a9a9a; --line:#2a2a2a; --accent:#00ff41; --bg:#0d0d0d; }
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; }
   }
   * { box-sizing:border-box; }
   body { margin:0 auto; max-width:860px; padding:48px 24px 96px;
-         font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+         font:16px/1.65 Archivo,system-ui,sans-serif;
          color:var(--ink); background:var(--bg); }
   header { display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap;
            border-bottom:3px solid var(--accent); padding-bottom:28px; margin-bottom:12px; }
   header img { width:132px; height:auto; border-radius:8px; flex:0 0 auto; }
-  h1 { font-size:2.2rem; margin:0 0 6px; letter-spacing:-.5px; }
+  h1 { font-size:3.4rem; line-height:.95; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; margin:0 0 10px; }
   h1 span { color:var(--dim); font-weight:400; font-size:1.3rem; }
   h2 { font-size:.82rem; text-transform:uppercase; letter-spacing:2.5px; color:var(--accent);
        margin:44px 0 16px; padding-bottom:7px; border-bottom:1px solid var(--line); }
@@ -111,7 +113,7 @@
       <a rel="me" href="https://www.facebook.com/krishkrkashyap">Facebook</a>
       <a rel="me" href="https://in.pinterest.com/krishkrkashyap">Pinterest</a>
     </p>
-    <p class="links"><a href="https://krishkrkashyap.github.io/">Portfolio</a> <a href="assets/Krish_Kumar_Resume.pdf">Résumé (PDF)</a></p>
+    <p class="links"><a href="/">Portfolio</a> <a href="assets/Krish_Kumar_Resume.pdf">Résumé (PDF)</a></p>
   </div>
 </header>
 
@@ -139,7 +141,7 @@
         <ul>
         <li>Own the group&#39;s internal engineering: 40+ production systems across POS, ERP, payroll, production planning, e-commerce, CRM, WhatsApp automation and financial audit — from requirements through deployment and handover documentation</li>
         <li>Built two WhatsApp agent platforms: an employee task bot serving ~500 staff (FastAPI, PostgreSQL + pgvector, Redis) with @mention task assignment, RAG answers from a company knowledge base, auto-escalation and NLU across English, Hindi, Hinglish and Gujarati; and an event-driven catering operations agent that schedules SOP steps at signed offsets from an event (T−7d, T+2h) or on recurring windows, collects photo proof and reports on-time performance per roster member</li>
-        <li>Shipped a 109-endpoint multi-session WhatsApp gateway (Next.js 16, Baileys, Prisma) that exposes WhatsApp as a REST API, so every other internal system sends and receives messages without re-solving pairing, reconnects and session storage</li>
+        <li>Extended WA-AKG, an open-source WhatsApp gateway (Next.js 16, Baileys, Prisma), with an operations agent for live events: tasks tied to milestones, logistics, attendance, photo proof and escalations, run from the chats crews already use</li>
         <li>Integrated the Petpooja POS cloud across the estate — a typed client over 14+ inventory and order endpoints feeding a PostgreSQL store (React + Express + Prisma), plus an MCP server that exposes the same APIs as callable tools for AI-assisted analysis</li>
         <li>Automated the document estate: a menu automation service (FastAPI, python-docx, PyMuPDF, Gotenberg) that turns an unstyled Word menu into a designed, photographed client PDF and .docx — with a corpus and photo library that learn from every correction; plus a human-approved vendor payment bot that drafts WhatsApp updates from the bank statement and refuses any workbook without a coordinator column</li>
         <li>Delivered a forensic margin-leakage audit across a full year of transaction data using a staged Python/pandas pipeline on Parquet — quantified recurring leakage, established a high price-integrity rate at the till, and identified material value flowing through controls that did not exist, shipped with a monitoring specification and a runnable control script</li>
@@ -213,11 +215,11 @@
       <article class="project">
         <h3>Shagun Catering CRM / ERP</h3>
         <p class="stack">React 19 · TypeScript · FastAPI · PostgreSQL 16 · Docker · Nginx · Groq llama-3.3-70b</p>
-        <p>Full event lifecycle in one system — inquiry capture, menu planning, presentation design, kitchen production, warehouse dispatch and final settlement — across a parallel-track pipeline. 7 role-based dashboards each with its own KPIs and AI tools, six AI features on Groq llama-3.3-70b, async FastAPI + SQLAlchemy 2 over asyncpg with 25+ domain models, JWT auth with 15-minute access and 7-day httpOnly refresh tokens, and the AI provider key encrypted at rest. <a href="https://github.com/krishkrkashyap/shagun-catering" rel="noopener">Source on GitHub</a></p>
+        <p>Full event lifecycle in one system — inquiry capture, menu planning, presentation design, kitchen production, warehouse dispatch and final settlement — across a parallel-track pipeline. 7 role-based dashboards each with its own KPIs and AI tools, six AI features on Groq llama-3.3-70b, async FastAPI + SQLAlchemy 2 over asyncpg with 25+ domain models, JWT auth with 15-minute access and 7-day httpOnly refresh tokens, and the AI provider key encrypted at rest.</p>
       </article>
       <article class="project">
         <h3>Petpooja POS MCP Server</h3>
-        <p class="stack">Python · MCP · Petpooja POS Cloud · Anthropic Claude API · Pydantic</p>
+        <p class="stack">TypeScript · MCP SDK · Zod · Petpooja POS Cloud</p>
         <p>Model Context Protocol server exposing a commercial POS platform as schema-validated, AI-callable tools — replacing one-off analysis scripts with a conversational interface over live business data across 14+ inventory and order endpoints.</p>
       </article>
       <article class="project">
@@ -232,7 +234,7 @@
       </article>
       <article class="project">
         <h3>POS-to-Tally Accounting Bridge</h3>
-        <p class="stack">Python · Tally XML Gateway · PostgreSQL · pytest</p>
+        <p class="stack">TypeScript · Tally XML Gateway · SQLite</p>
         <p>Accounting bridge for 12 outlets replacing a paid vendor connector. Emits balanced Tally XML vouchers per payment mode per day with exact-arithmetic money handling, cost-centre allocation and per-day idempotency, behind 11 test suites.</p>
       </article>
       <article class="project">
@@ -256,14 +258,14 @@
         <p>Document pipeline that turns an unstyled Word menu into a designed, photographed client PDF and .docx — with a corpus and photo library that learn from every correction.</p>
       </article>
       <article class="project">
-        <h3>WhatsApp Multi-Session Gateway</h3>
-        <p class="stack">Next.js 16 · Baileys · Prisma · TypeScript · PostgreSQL</p>
-        <p>109-endpoint multi-session gateway that exposes WhatsApp as a REST API, so every other internal system sends and receives messages without re-solving pairing, reconnects and session storage.</p>
+        <h3>WhatsApp Operations Agent on WA-AKG</h3>
+        <p class="stack">Next.js 16 · Baileys · Prisma · TypeScript · MariaDB</p>
+        <p>Extended WA-AKG, an open-source WhatsApp gateway, with an operations agent for live events. Crews work from the chats they already use: tasks tied to milestones, trips, deliveries, attendance, photo proof and escalations, with a dashboard for oversight. The gateway and its REST API belong to the upstream project; the agent, its data model and its screens are my work.</p>
       </article>
       <article class="project">
         <h3>Biometric Attendance Kiosk</h3>
         <p class="stack">Kotlin · Jetpack Compose · Room · WorkManager · CameraX</p>
-        <p>Attendance kiosk where fingerprint templates never leave the device: on-device 1:N matching, offline punch queueing, and server-side geofence authority rather than trusting the client. <a href="https://github.com/krishkrkashyap/CORPRATE-ATTENDANCE-APPLICATION" rel="noopener">Source on GitHub</a></p>
+        <p>Attendance kiosk where fingerprint templates never leave the device: on-device 1:N matching, offline punch queueing, and server-side geofence authority rather than trusting the client.</p>
       </article>
       <article class="project">
         <h3>Ticket Management System</h3>
@@ -278,7 +280,7 @@
       <article class="project">
         <h3>Employee Salary Slip Portal</h3>
         <p class="stack">Google Apps Script · Google Sheets · Google Drive</p>
-        <p>Self-service portal where employees authenticate with employee ID and date of birth — no passwords to issue or reset — and download only their own payslips. Columns are resolved by header name, so HR can reorder sheet columns without breaking the portal; monthly operation is dropping correctly named PDFs into a Drive folder.</p>
+        <p>Self-service portal where employees sign in and download only their own payslips. The server checks that a file belongs to the person signed in before sending it. Columns are resolved by header name, so HR can reorder the sheet without breaking the portal, and a new month needs no code change or redeploy.</p>
       </article>
       <article class="project">
         <h3>E-Commerce — Upper Crust</h3>
@@ -308,7 +310,7 @@
       <article class="project">
         <h3>XTS Live Dashboard &amp; Risk Management</h3>
         <p class="stack">Python · PyQt6 · Streamlit · WebSocket · XTS API · Plotly</p>
-        <p>Real-time analytics application with sub-second WebSocket streaming, 20+ computed indicators and live risk metrics, replacing a paid third-party SaaS subscription — plus 8+ automated monitoring dashboards over positions, margins and profitability. <a href="https://github.com/krishkrkashyap/xts-live-dasboard-with-risk-managment" rel="noopener">Source on GitHub</a></p>
+        <p>Real-time analytics application with sub-second WebSocket streaming, 20+ computed indicators and live risk metrics, replacing a paid third-party SaaS subscription — plus 8+ automated monitoring dashboards over positions, margins and profitability.</p>
       </article>
       <article class="project">
         <h3>XTS Market API Dashboard</h3>
@@ -318,7 +320,7 @@
       <article class="project">
         <h3>Charting Engine</h3>
         <p class="stack">Python · Plotly · Matplotlib · Pandas</p>
-        <p>Custom financial charting engine with candlestick charts (OHLC, Heikin-Ashi), 20+ technical indicators and interactive drawing tools. <a href="https://github.com/krishkrkashyap/charting" rel="noopener">Source on GitHub</a></p>
+        <p>Custom financial charting engine with candlestick charts (OHLC, Heikin-Ashi), 20+ technical indicators and interactive drawing tools.</p>
       </article>
       <article class="project">
         <h3>Trading Strategy Simulation Engine</h3>
@@ -353,7 +355,7 @@
 
 <footer>
   <p>Krish Kumar — AI Engineer, Ahmedabad, Gujarat, India.
-  Also known as krishkrkashyap. Last updated 2026-11-03.</p>
+  Also known as krishkrkashyap. Last updated 2026-12-24.</p>
 </footer>
 
 </body>

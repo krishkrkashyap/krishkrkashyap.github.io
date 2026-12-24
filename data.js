@@ -32,7 +32,7 @@ const PORTFOLIO_DATA = {
       responsibilities: [
         "Own the group's internal engineering: 40+ production systems across POS, ERP, payroll, production planning, e-commerce, CRM, WhatsApp automation and financial audit — from requirements through deployment and handover documentation",
         "Built two WhatsApp agent platforms: an employee task bot serving ~500 staff (FastAPI, PostgreSQL + pgvector, Redis) with @mention task assignment, RAG answers from a company knowledge base, auto-escalation and NLU across English, Hindi, Hinglish and Gujarati; and an event-driven catering operations agent that schedules SOP steps at signed offsets from an event (T−7d, T+2h) or on recurring windows, collects photo proof and reports on-time performance per roster member",
-        "Shipped a 109-endpoint multi-session WhatsApp gateway (Next.js 16, Baileys, Prisma) that exposes WhatsApp as a REST API, so every other internal system sends and receives messages without re-solving pairing, reconnects and session storage",
+        "Extended WA-AKG, an open-source WhatsApp gateway (Next.js 16, Baileys, Prisma), with an operations agent for live events: tasks tied to milestones, logistics, attendance, photo proof and escalations, run from the chats crews already use",
         "Integrated the Petpooja POS cloud across the estate — a typed client over 14+ inventory and order endpoints feeding a PostgreSQL store (React + Express + Prisma), plus an MCP server that exposes the same APIs as callable tools for AI-assisted analysis",
         "Automated the document estate: a menu automation service (FastAPI, python-docx, PyMuPDF, Gotenberg) that turns an unstyled Word menu into a designed, photographed client PDF and .docx — with a corpus and photo library that learn from every correction; plus a human-approved vendor payment bot that drafts WhatsApp updates from the bank statement and refuses any workbook without a coordinator column",
         "Delivered a forensic margin-leakage audit across a full year of transaction data using a staged Python/pandas pipeline on Parquet — quantified recurring leakage, established a high price-integrity rate at the till, and identified material value flowing through controls that did not exist, shipped with a monitoring specification and a runnable control script",
@@ -183,13 +183,13 @@ const PORTFOLIO_DATA = {
       name: "Shagun Catering CRM / ERP",
       description: "Full event lifecycle in one system — inquiry capture, menu planning, presentation design, kitchen production, warehouse dispatch and final settlement — across a parallel-track pipeline. 7 role-based dashboards each with its own KPIs and AI tools, six AI features on Groq llama-3.3-70b, async FastAPI + SQLAlchemy 2 over asyncpg with 25+ domain models, JWT auth with 15-minute access and 7-day httpOnly refresh tokens, and the AI provider key encrypted at rest.",
       techStack: ["React 19", "TypeScript", "FastAPI", "PostgreSQL 16", "Docker", "Nginx", "Groq llama-3.3-70b"],
-      github: "https://github.com/krishkrkashyap/shagun-catering",
+      github: null,
       demo: null,
     },
     {
       name: "Petpooja POS MCP Server",
       description: "Model Context Protocol server exposing a commercial POS platform as schema-validated, AI-callable tools — replacing one-off analysis scripts with a conversational interface over live business data across 14+ inventory and order endpoints.",
-      techStack: ["Python", "MCP", "Petpooja POS Cloud", "Anthropic Claude API", "Pydantic"],
+      techStack: ["TypeScript", "MCP SDK", "Zod", "Petpooja POS Cloud"],
       github: null,
       demo: null,
     },
@@ -210,7 +210,7 @@ const PORTFOLIO_DATA = {
     {
       name: "POS-to-Tally Accounting Bridge",
       description: "Accounting bridge for 12 outlets replacing a paid vendor connector. Emits balanced Tally XML vouchers per payment mode per day with exact-arithmetic money handling, cost-centre allocation and per-day idempotency, behind 11 test suites.",
-      techStack: ["Python", "Tally XML Gateway", "PostgreSQL", "pytest"],
+      techStack: ["TypeScript", "Tally XML Gateway", "SQLite"],
       github: null,
       demo: null,
     },
@@ -243,9 +243,9 @@ const PORTFOLIO_DATA = {
       demo: null,
     },
     {
-      name: "WhatsApp Multi-Session Gateway",
-      description: "109-endpoint multi-session gateway that exposes WhatsApp as a REST API, so every other internal system sends and receives messages without re-solving pairing, reconnects and session storage.",
-      techStack: ["Next.js 16", "Baileys", "Prisma", "TypeScript", "PostgreSQL"],
+      name: "WhatsApp Operations Agent on WA-AKG",
+      description: "Extended WA-AKG, an open-source WhatsApp gateway, with an operations agent for live events. Crews work from the chats they already use: tasks tied to milestones, trips, deliveries, attendance, photo proof and escalations, with a dashboard for oversight. The gateway and its REST API belong to the upstream project; the agent, its data model and its screens are my work.",
+      techStack: ["Next.js 16", "Baileys", "Prisma", "TypeScript", "MariaDB"],
       github: null,
       demo: null,
     },
@@ -253,7 +253,7 @@ const PORTFOLIO_DATA = {
       name: "Biometric Attendance Kiosk",
       description: "Attendance kiosk where fingerprint templates never leave the device: on-device 1:N matching, offline punch queueing, and server-side geofence authority rather than trusting the client.",
       techStack: ["Kotlin", "Jetpack Compose", "Room", "WorkManager", "CameraX"],
-      github: "https://github.com/krishkrkashyap/CORPRATE-ATTENDANCE-APPLICATION",
+      github: null,
       demo: null,
     },
     {
@@ -272,7 +272,7 @@ const PORTFOLIO_DATA = {
     },
     {
       name: "Employee Salary Slip Portal",
-      description: "Self-service portal where employees authenticate with employee ID and date of birth — no passwords to issue or reset — and download only their own payslips. Columns are resolved by header name, so HR can reorder sheet columns without breaking the portal; monthly operation is dropping correctly named PDFs into a Drive folder.",
+      description: "Self-service portal where employees sign in and download only their own payslips. The server checks that a file belongs to the person signed in before sending it. Columns are resolved by header name, so HR can reorder the sheet without breaking the portal, and a new month needs no code change or redeploy.",
       techStack: ["Google Apps Script", "Google Sheets", "Google Drive"],
       github: null,
       demo: null,
@@ -316,7 +316,7 @@ const PORTFOLIO_DATA = {
       name: "XTS Live Dashboard & Risk Management",
       description: "Real-time analytics application with sub-second WebSocket streaming, 20+ computed indicators and live risk metrics, replacing a paid third-party SaaS subscription — plus 8+ automated monitoring dashboards over positions, margins and profitability.",
       techStack: ["Python", "PyQt6", "Streamlit", "WebSocket", "XTS API", "Plotly"],
-      github: "https://github.com/krishkrkashyap/xts-live-dasboard-with-risk-managment",
+      github: null,
       demo: null,
     },
     {
@@ -330,7 +330,7 @@ const PORTFOLIO_DATA = {
       name: "Charting Engine",
       description: "Custom financial charting engine with candlestick charts (OHLC, Heikin-Ashi), 20+ technical indicators and interactive drawing tools.",
       techStack: ["Python", "Plotly", "Matplotlib", "Pandas"],
-      github: "https://github.com/krishkrkashyap/charting",
+      github: null,
       demo: null,
     },
     {
