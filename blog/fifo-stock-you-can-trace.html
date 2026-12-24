@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FIFO stock you can trace: layers, locks and a transaction that commits on return — Krish Kumar</title>
+<meta name="description" content="Production control for a food factory: why stock is a list of batches and not a number, a small pure FIFO function, and a Prisma transaction trap worth knowing.">
+<link rel="canonical" href="https://krishkrkashyap.github.io/blog/fifo-stock-you-can-trace.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Krish Kumar">
+<meta name="keywords" content="inventory, typescript, prisma, postgresql, concurrency, erp">
+<meta property="og:type" content="article">
+<meta property="og:title" content="FIFO stock you can trace: layers, locks and a transaction that commits on return">
+<meta property="og:description" content="Production control for a food factory: why stock is a list of batches and not a number, a small pure FIFO function, and a Prisma transaction trap worth knowing.">
+<meta property="og:url" content="https://krishkrkashyap.github.io/blog/fifo-stock-you-can-trace.html">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="article:author" content="Krish Kumar">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:tag" content="inventory">
+<meta property="article:tag" content="typescript">
+<meta property="article:tag" content="prisma">
+<meta property="article:tag" content="postgresql">
+<meta property="article:tag" content="concurrency">
+<meta property="article:tag" content="erp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@krishkrkashyap">
+<meta name="twitter:title" content="FIFO stock you can trace: layers, locks and a transaction that commits on return">
+<meta name="twitter:description" content="Production control for a food factory: why stock is a list of batches and not a number, a small pure FIFO function, and a Prisma transaction trap worth knowing.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "FIFO stock you can trace: layers, locks and a transaction that commits on return",
+  "description": "Production control for a food factory: why stock is a list of batches and not a number, a small pure FIFO function, and a Prisma transaction trap worth knowing.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "keywords": "inventory, typescript, prisma, postgresql, concurrency, erp",
+  "url": "https://krishkrkashyap.github.io/blog/fifo-stock-you-can-trace.html",
+  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/fifo-stock-you-can-trace.html",
+  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+    "name": "Krish Kumar",
+    "alternateName": "krishkrkashyap",
+    "url": "https://krishkrkashyap.github.io/",
+    "jobTitle": "AI Engineer",
+    "sameAs": [
+      "https://github.com/krishkrkashyap",
+      "https://linkedin.com/in/krishkrkashyap",
+      "https://x.com/krishkrkashyap",
+      "https://instagram.com/krishkrkashyap",
+      "https://www.facebook.com/krishkrkashyap",
+      "https://in.pinterest.com/krishkrkashyap"
+    ]
+  },
+  "publisher": {
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  }
+}
+</script>
+<style>
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
+         color:var(--ink); background:var(--bg); }
+  nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
+  nav a:hover { color:var(--accent); }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
+  h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
+  .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
+  .tags { margin-top:6px; }
+  .tags span { display:inline-block; font-size:.74rem; color:var(--dim);
+               border:1px solid var(--line); border-radius:3px; padding:1px 7px; margin:0 5px 5px 0; }
+  p { margin:0 0 17px; }
+  ul, ol { margin:0 0 17px; padding-left:22px; }
+  li { margin-bottom:7px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px;
+        padding:15px 17px; overflow-x:auto; margin:0 0 20px; }
+  code { font:14px/1.6 ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace; }
+  p code, li code { background:var(--code); padding:1px 5px; border-radius:3px; font-size:.88em; }
+  a { color:var(--accent); }
+  strong { font-weight:650; }
+  .postlist { list-style:none; padding:0; }
+  .postlist li { margin-bottom:30px; }
+  .postlist h2 { margin:0 0 5px; font-size:1.2rem; }
+  .postlist h2 a { text-decoration:none; }
+  .postlist p { margin:0; color:var(--dim); font-size:.94rem; }
+  .postlist .when { font-size:.8rem; color:var(--dim); }
+  footer { margin-top:70px; padding-top:22px; border-top:1px solid var(--line);
+           font-size:.86rem; color:var(--dim); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
+  <a href="https://github.com/krishkrkashyap">GitHub</a>
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
+</nav>
+<article>
+  <h1>FIFO stock you can trace: layers, locks and a transaction that commits on return</h1>
+  <p class="meta">
+    <time datetime="2026-12-24">24 December 2026</time>
+    · by <a href="/">Krish Kumar</a>
+    <span class="tags"><br><span>inventory</span><span>typescript</span><span>prisma</span><span>postgresql</span><span>concurrency</span><span>erp</span></span>
+  </p>
+<p>If a batch of gravy has a problem, a food factory has to answer one question quickly: where did
+it go? A stock table with a single quantity column cannot answer it. The number was changed, and
+the history went with it.</p>
+
+<h2>Stock is a list of layers</h2>
+<p>In the production system I built, each day's output creates a layer with a production date and an
+available quantity. Dispatch takes from layers, oldest first, and records which layer each
+line came from. The total on hand is a sum. Tracing a batch is a query.</p>
+
+<h2>The rule fits in one function</h2>
+<pre><code>const ordered = [...layers].sort((a, b) =>
+  a.productionDate.getTime() - b.productionDate.getTime() ||
+  a.id.localeCompare(b.id));
+
+for (const layer of ordered) {
+  if (remaining &lt;= 0) break;
+  const take = round(Math.min(layer.availableQty, remaining));
+  if (take &lt;= 0) continue;
+  allocations.push({ layerId: layer.id, qty: take });
+  remaining = round(remaining - take);
+}</code></pre>
+<p>It has no database access, so testing it is trivial. Two small things in it took thought.</p>
+<p>The second sort key matters. Two layers made on the same day would otherwise come out in
+whatever order the query returned, and the same request could give two different answers.</p>
+<p>The rounding matters too. Quantities are decimals, and taking 0.1 and then 0.2 from a request for 0.3
+leaves a tiny remainder. Without rounding, the loop allocates a third layer for a hair of
+stock.</p>
+
+<h2>The function decides, the lock protects</h2>
+<p>Two dispatchers can press the button together. A pure function cannot help with that, so the
+transaction starts by locking every layer it might touch with <code>SELECT ... FOR UPDATE</code>. It
+takes them in one statement and always in the same order. Locking product by product would let two
+dispatches grab them in opposite orders and wait for each other forever.</p>
+
+<h2>Returning is committing</h2>
+<p>This one is easy to miss. In a Prisma interactive transaction, throwing rolls back. Returning
+commits, even when what you return is an error:</p>
+<pre><code>await db.$transaction(async (tx) => {
+  await tx.dispatch.create({ data });
+  if (shortfall) return { error: 'Not enough stock' }; // the dispatch is saved
+});</code></pre>
+<p>So every check comes before the first write, or the code throws. It is now a written rule in the
+repository.</p>
+
+<h2>Blank is not zero</h2>
+<p><code>Number('')</code> is 0, and so is <code>z.coerce.number()</code> on an empty field. For a
+quantity, zero is a legal value, so a cleared box would be saved as "none produced" with no
+error at all. Required numbers go through a helper that treats blank as missing.</p>
+</article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="tally-remoteid-does-not-deduplicate.html">Posting POS sales to Tally: REMOTEID will not save you from duplicates</a></li>
+    <li><a href="fuzzy-matching-should-only-suggest.html">Fuzzy matching should suggest, never decide</a></li>
+    <li><a href="replacing-a-spreadsheet-people-trust.html">Replacing a spreadsheet people trust, one cell at a time</a></li>
+</ul>
+<footer>
+  <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
+  Ahmedabad, Gujarat, India. I build applied LLM systems, agent
+  architectures and the backends they run on.</p>
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
+  <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
+</footer>
+</body>
+</html>

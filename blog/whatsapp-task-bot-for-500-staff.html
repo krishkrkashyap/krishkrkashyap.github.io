@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A task bot for 500 staff who will not install another app — Krish Kumar</title>
+<meta name="description" content="How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions from company documents, and keeps running when no model is available.">
+<link rel="canonical" href="https://krishkrkashyap.github.io/blog/whatsapp-task-bot-for-500-staff.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Krish Kumar">
+<meta name="keywords" content="whatsapp, llm, agents, fastapi, pgvector, nlu">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A task bot for 500 staff who will not install another app">
+<meta property="og:description" content="How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions from company documents, and keeps running when no model is available.">
+<meta property="og:url" content="https://krishkrkashyap.github.io/blog/whatsapp-task-bot-for-500-staff.html">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="article:author" content="Krish Kumar">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:tag" content="whatsapp">
+<meta property="article:tag" content="llm">
+<meta property="article:tag" content="agents">
+<meta property="article:tag" content="fastapi">
+<meta property="article:tag" content="pgvector">
+<meta property="article:tag" content="nlu">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@krishkrkashyap">
+<meta name="twitter:title" content="A task bot for 500 staff who will not install another app">
+<meta name="twitter:description" content="How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions from company documents, and keeps running when no model is available.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "A task bot for 500 staff who will not install another app",
+  "description": "How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions from company documents, and keeps running when no model is available.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "keywords": "whatsapp, llm, agents, fastapi, pgvector, nlu",
+  "url": "https://krishkrkashyap.github.io/blog/whatsapp-task-bot-for-500-staff.html",
+  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/whatsapp-task-bot-for-500-staff.html",
+  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+    "name": "Krish Kumar",
+    "alternateName": "krishkrkashyap",
+    "url": "https://krishkrkashyap.github.io/",
+    "jobTitle": "AI Engineer",
+    "sameAs": [
+      "https://github.com/krishkrkashyap",
+      "https://linkedin.com/in/krishkrkashyap",
+      "https://x.com/krishkrkashyap",
+      "https://instagram.com/krishkrkashyap",
+      "https://www.facebook.com/krishkrkashyap",
+      "https://in.pinterest.com/krishkrkashyap"
+    ]
+  },
+  "publisher": {
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  }
+}
+</script>
+<style>
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
+         color:var(--ink); background:var(--bg); }
+  nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
+  nav a:hover { color:var(--accent); }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
+  h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
+  .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
+  .tags { margin-top:6px; }
+  .tags span { display:inline-block; font-size:.74rem; color:var(--dim);
+               border:1px solid var(--line); border-radius:3px; padding:1px 7px; margin:0 5px 5px 0; }
+  p { margin:0 0 17px; }
+  ul, ol { margin:0 0 17px; padding-left:22px; }
+  li { margin-bottom:7px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px;
+        padding:15px 17px; overflow-x:auto; margin:0 0 20px; }
+  code { font:14px/1.6 ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace; }
+  p code, li code { background:var(--code); padding:1px 5px; border-radius:3px; font-size:.88em; }
+  a { color:var(--accent); }
+  strong { font-weight:650; }
+  .postlist { list-style:none; padding:0; }
+  .postlist li { margin-bottom:30px; }
+  .postlist h2 { margin:0 0 5px; font-size:1.2rem; }
+  .postlist h2 a { text-decoration:none; }
+  .postlist p { margin:0; color:var(--dim); font-size:.94rem; }
+  .postlist .when { font-size:.8rem; color:var(--dim); }
+  footer { margin-top:70px; padding-top:22px; border-top:1px solid var(--line);
+           font-size:.86rem; color:var(--dim); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
+  <a href="https://github.com/krishkrkashyap">GitHub</a>
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
+</nav>
+<article>
+  <h1>A task bot for 500 staff who will not install another app</h1>
+  <p class="meta">
+    <time datetime="2026-12-24">24 December 2026</time>
+    · by <a href="/">Krish Kumar</a>
+    <span class="tags"><br><span>whatsapp</span><span>llm</span><span>agents</span><span>fastapi</span><span>pgvector</span><span>nlu</span></span>
+  </p>
+<p>Restaurant staff do not sit at desks. Ask a kitchen to log in to a task manager and you
+get a task manager nobody opens. Everyone already has WhatsApp, so that is where the bot
+lives.</p>
+
+<h2>What a message turns into</h2>
+<p>An admin writes <code>@Raj check the cold storage by Friday, high priority</code>. The
+backend looks up the sender by phone number, works out the intent, and either acts or asks.
+There are only a handful of intents:</p>
+<pre><code>TASK_ASSIGN    assign it, notify the person
+TASK_DONE      close it, tell whoever assigned it
+TROUBLE_HELP   search the knowledge base, answer or escalate
+FOLLOW_UP      list everything pending
+STATUS_CHECK   list my pending tasks
+HELP           show what the bot can do</code></pre>
+<p>A list that short is easy to test, and when the bot misreads someone, one more message
+usually puts it right.</p>
+
+<h2>"Done" has many spellings</h2>
+<p>Staff finish a task with "done", "ho gaya" or "kar diya". Some write Hindi in Latin
+letters, some write Gujarati script, many mix languages inside one sentence. Gujarati can be
+detected from its Unicode range. Hinglish cannot, because it uses the same letters as
+English, so the bot looks for common Hindi words such as <em>hai</em>, <em>nahi</em> and
+<em>kya</em>. The language model handles the rest.</p>
+
+<h2>The keyword fallback is not a toy</h2>
+<p>The bot can use more than one model provider, and each of them will fail at some point: a
+quota runs out, a key expires, a region has a bad hour. Below all of them sits a plain
+keyword matcher. It is worse at nuance and very good at "done". A person closing a task at
+the end of a shift should never learn that an API had an outage.</p>
+<p>Questions work the same way. The model is asked to pick one lookup tool, such as overdue
+tasks or today's schedule, and to fill in its arguments. If that call fails, a short list of
+keywords picks the tool. Tools that show other people's work answer only to admins, and that
+check sits in the code that runs the tool, not in the prompt.</p>
+
+<h2>Answers come from documents, or they do not come</h2>
+<p>When someone asks how to reset a printer, the bot searches uploaded company documents
+stored as vectors in PostgreSQL with pgvector. If it finds a match, it replies with it. If
+not, it escalates to an admin. The resolution is saved, so the next person with the same
+question gets an answer without waiting for a human.</p>
+
+<h2>What I would tell someone building one</h2>
+<ul>
+<li>Use the app people already have open.</li>
+<li>Keep a version that works with no model at all. You will need it on a bad day.</li>
+<li>Let the bot say "I do not know" by handing over to a person.</li>
+<li>Tell the person who assigned the work when it is done, so they never have to ask.</li>
+</ul>
+</article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="scheduling-work-around-an-event.html">Scheduling a wedding: work hangs off the event, not the clock</a></li>
+    <li><a href="fuzzy-matching-should-only-suggest.html">Fuzzy matching should suggest, never decide</a></li>
+    <li><a href="word-menu-to-print-ready-pdf.html">From a plain Word menu to a designed PDF: let the browser break the pages</a></li>
+</ul>
+<footer>
+  <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
+  Ahmedabad, Gujarat, India. I build applied LLM systems, agent
+  architectures and the backends they run on.</p>
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
+  <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
+</footer>
+</body>
+</html>

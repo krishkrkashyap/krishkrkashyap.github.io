@@ -29,6 +29,96 @@
   "blogPost": [
     {
       "@type": "BlogPosting",
+      "headline": "A task bot for 500 staff who will not install another app",
+      "url": "https://krishkrkashyap.github.io/blog/whatsapp-task-bot-for-500-staff.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Posting POS sales to Tally: REMOTEID will not save you from duplicates",
+      "url": "https://krishkrkashyap.github.io/blog/tally-remoteid-does-not-deduplicate.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Scheduling a wedding: work hangs off the event, not the clock",
+      "url": "https://krishkrkashyap.github.io/blog/scheduling-work-around-an-event.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Fuzzy matching should suggest, never decide",
+      "url": "https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "From a plain Word menu to a designed PDF: let the browser break the pages",
+      "url": "https://krishkrkashyap.github.io/blog/word-menu-to-print-ready-pdf.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "FIFO stock you can trace: layers, locks and a transaction that commits on return",
+      "url": "https://krishkrkashyap.github.io/blog/fifo-stock-you-can-trace.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "An attendance kiosk where fingerprints never leave the device",
+      "url": "https://krishkrkashyap.github.io/blog/fingerprints-that-never-leave-the-device.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Half a million sales rows in one HTML file",
+      "url": "https://krishkrkashyap.github.io/blog/half-a-million-rows-in-the-browser.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "Replacing a spreadsheet people trust, one cell at a time",
+      "url": "https://krishkrkashyap.github.io/blog/replacing-a-spreadsheet-people-trust.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
+      "headline": "A multi-user cashbook on Google Sheets, taken seriously",
+      "url": "https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html",
+      "datePublished": "2026-12-24",
+      "author": {
+        "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+      }
+    },
+    {
+      "@type": "BlogPosting",
       "headline": "Never store money in a float: integer paise and basis-point taxes",
       "url": "https://krishkrkashyap.github.io/blog/money-in-integer-paise.html",
       "datePublished": "2026-10-12",
@@ -58,18 +148,20 @@
 }
 </script>
 <style>
-  :root { --ink:#101010; --dim:#555; --line:#e2e2e2; --accent:#0a7d32; --bg:#fff; --code:#f4f4f4; }
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
   @media (prefers-color-scheme: dark) {
-    :root { --ink:#e8e8e8; --dim:#9a9a9a; --line:#2a2a2a; --accent:#00ff41; --bg:#0d0d0d; --code:#151515; }
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
   }
   * { box-sizing:border-box; }
   body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
-         font:17px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
          color:var(--ink); background:var(--bg); }
   nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
   nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
   nav a:hover { color:var(--accent); }
-  h1 { font-size:2.05rem; line-height:1.25; letter-spacing:-.6px; margin:0 0 12px; }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
   h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
   .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
   .tags { margin-top:6px; }
@@ -97,16 +189,66 @@
 </head>
 <body>
 <nav>
-  <a href="https://krishkrkashyap.github.io/">Krish Kumar</a>
-  <a href="https://krishkrkashyap.github.io/blog/">Writing</a>
-  <a href="https://krishkrkashyap.github.io/photos.html">Photos</a>
-  <a href="https://krishkrkashyap.github.io/resume.html">Résumé</a>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
   <a href="https://github.com/krishkrkashyap">GitHub</a>
   <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
 </nav>
 <h1>Writing</h1>
 <p class="meta">Engineering notes by Krish Kumar — AI Engineer, Ahmedabad.</p>
 <ul class="postlist">
+    <li>
+      <h2><a href="whatsapp-task-bot-for-500-staff.html">A task bot for 500 staff who will not install another app</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions from company documents, and keeps running when no model is available.</p>
+    </li>
+    <li>
+      <h2><a href="tally-remoteid-does-not-deduplicate.html">Posting POS sales to Tally: REMOTEID will not save you from duplicates</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>Notes from building a POS to Tally bridge: why Tally returns HTTP 200 on failure, why REMOTEID did not deduplicate, and the one check that catches real errors.</p>
+    </li>
+    <li>
+      <h2><a href="scheduling-work-around-an-event.html">Scheduling a wedding: work hangs off the event, not the clock</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>A recurring task scheduler is the wrong shape for catering. How signed offsets, a finite plan and one pure function replaced it in a WhatsApp operations agent.</p>
+    </li>
+    <li>
+      <h2><a href="fuzzy-matching-should-only-suggest.html">Fuzzy matching should suggest, never decide</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>A bot that tells vendors their payment was released has to message the right person once. The matching rules, the approval step, and what to do when a send times out.</p>
+    </li>
+    <li>
+      <h2><a href="word-menu-to-print-ready-pdf.html">From a plain Word menu to a designed PDF: let the browser break the pages</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>Turning unstyled catering menus into photographed PDFs with FastAPI and Gotenberg, and the CSS rules that made page breaks behave in Chromium.</p>
+    </li>
+    <li>
+      <h2><a href="fifo-stock-you-can-trace.html">FIFO stock you can trace: layers, locks and a transaction that commits on return</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>Production control for a food factory: why stock is a list of batches and not a number, a small pure FIFO function, and a Prisma transaction trap worth knowing.</p>
+    </li>
+    <li>
+      <h2><a href="fingerprints-that-never-leave-the-device.html">An attendance kiosk where fingerprints never leave the device</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>Design notes for an offline-first Android attendance kiosk: on-device matching, a punch queue, and a server that does not trust the client about location.</p>
+    </li>
+    <li>
+      <h2><a href="half-a-million-rows-in-the-browser.html">Half a million sales rows in one HTML file</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>A sales dashboard with no server, no database and no upload. Why the browser was the right place for the data, and how to label orders the data cannot classify.</p>
+    </li>
+    <li>
+      <h2><a href="replacing-a-spreadsheet-people-trust.html">Replacing a spreadsheet people trust, one cell at a time</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>How a regression test against the original workbook made a purchase comparison tool credible, and what the spreadsheet had been calculating and ignoring.</p>
+    </li>
+    <li>
+      <h2><a href="a-cashbook-on-google-sheets.html">A multi-user cashbook on Google Sheets, taken seriously</a></h2>
+      <p class="when">24 December 2026</p>
+      <p>Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.</p>
+    </li>
     <li>
       <h2><a href="money-in-integer-paise.html">Never store money in a float: integer paise and basis-point taxes</a></h2>
       <p class="when">12 October 2026</p>
@@ -115,7 +257,7 @@
     <li>
       <h2><a href="mcp-server-over-a-pos.html">Putting a Model Context Protocol server over a commercial POS</a></h2>
       <p class="when">28 September 2026</p>
-      <p>How exposing a point-of-sale platform as schema-validated MCP tools replaced a drawer full of one-off analysis scripts, and what the tool boundary has to look like for a model to use it safely.</p>
+      <p>How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of so the model does not.</p>
     </li>
     <li>
       <h2><a href="the-leak-that-was-not-in-the-data.html">A margin audit, and the leak that was not in the data</a></h2>
@@ -127,7 +269,7 @@
   <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
   Ahmedabad, Gujarat, India. I build applied LLM systems, agent
   architectures and the backends they run on.</p>
-  <p><a href="https://krishkrkashyap.github.io/">Portfolio</a> · <a href="https://krishkrkashyap.github.io/resume.html">Résumé</a> ·
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
   <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
   <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
 </footer>

@@ -5,12 +5,136 @@
   <link href="https://krishkrkashyap.github.io/feed.xml" rel="self"/>
   <link href="https://krishkrkashyap.github.io/blog/"/>
   <id>https://krishkrkashyap.github.io/</id>
-  <updated>2026-10-12T00:00:00.000Z</updated>
+  <updated>2026-12-24T00:00:00.000Z</updated>
   <author>
     <name>Krish Kumar</name>
     <uri>https://krishkrkashyap.github.io/</uri>
     <email>krishkrkashyap@gmail.com</email>
   </author>
+  <entry>
+    <title>A task bot for 500 staff who will not install another app</title>
+    <link href="https://krishkrkashyap.github.io/blog/whatsapp-task-bot-for-500-staff.html"/>
+    <id>https://krishkrkashyap.github.io/blog/whatsapp-task-bot-for-500-staff.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions from company documents, and keeps running when no model is available.</summary>
+    <category term="whatsapp"/>
+    <category term="llm"/>
+    <category term="agents"/>
+    <category term="fastapi"/>
+    <category term="pgvector"/>
+    <category term="nlu"/>
+  </entry>
+  <entry>
+    <title>Posting POS sales to Tally: REMOTEID will not save you from duplicates</title>
+    <link href="https://krishkrkashyap.github.io/blog/tally-remoteid-does-not-deduplicate.html"/>
+    <id>https://krishkrkashyap.github.io/blog/tally-remoteid-does-not-deduplicate.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>Notes from building a POS to Tally bridge: why Tally returns HTTP 200 on failure, why REMOTEID did not deduplicate, and the one check that catches real errors.</summary>
+    <category term="tally"/>
+    <category term="accounting"/>
+    <category term="typescript"/>
+    <category term="money"/>
+    <category term="correctness"/>
+    <category term="pos"/>
+  </entry>
+  <entry>
+    <title>Scheduling a wedding: work hangs off the event, not the clock</title>
+    <link href="https://krishkrkashyap.github.io/blog/scheduling-work-around-an-event.html"/>
+    <id>https://krishkrkashyap.github.io/blog/scheduling-work-around-an-event.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>A recurring task scheduler is the wrong shape for catering. How signed offsets, a finite plan and one pure function replaced it in a WhatsApp operations agent.</summary>
+    <category term="scheduling"/>
+    <category term="agents"/>
+    <category term="whatsapp"/>
+    <category term="python"/>
+    <category term="design"/>
+  </entry>
+  <entry>
+    <title>Fuzzy matching should suggest, never decide</title>
+    <link href="https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html"/>
+    <id>https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>A bot that tells vendors their payment was released has to message the right person once. The matching rules, the approval step, and what to do when a send times out.</summary>
+    <category term="automation"/>
+    <category term="typescript"/>
+    <category term="correctness"/>
+    <category term="whatsapp"/>
+    <category term="sqlite"/>
+  </entry>
+  <entry>
+    <title>From a plain Word menu to a designed PDF: let the browser break the pages</title>
+    <link href="https://krishkrkashyap.github.io/blog/word-menu-to-print-ready-pdf.html"/>
+    <id>https://krishkrkashyap.github.io/blog/word-menu-to-print-ready-pdf.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>Turning unstyled catering menus into photographed PDFs with FastAPI and Gotenberg, and the CSS rules that made page breaks behave in Chromium.</summary>
+    <category term="pdf"/>
+    <category term="css"/>
+    <category term="python"/>
+    <category term="fastapi"/>
+    <category term="documents"/>
+    <category term="gotenberg"/>
+  </entry>
+  <entry>
+    <title>FIFO stock you can trace: layers, locks and a transaction that commits on return</title>
+    <link href="https://krishkrkashyap.github.io/blog/fifo-stock-you-can-trace.html"/>
+    <id>https://krishkrkashyap.github.io/blog/fifo-stock-you-can-trace.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>Production control for a food factory: why stock is a list of batches and not a number, a small pure FIFO function, and a Prisma transaction trap worth knowing.</summary>
+    <category term="inventory"/>
+    <category term="typescript"/>
+    <category term="prisma"/>
+    <category term="postgresql"/>
+    <category term="concurrency"/>
+    <category term="erp"/>
+  </entry>
+  <entry>
+    <title>An attendance kiosk where fingerprints never leave the device</title>
+    <link href="https://krishkrkashyap.github.io/blog/fingerprints-that-never-leave-the-device.html"/>
+    <id>https://krishkrkashyap.github.io/blog/fingerprints-that-never-leave-the-device.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>Design notes for an offline-first Android attendance kiosk: on-device matching, a punch queue, and a server that does not trust the client about location.</summary>
+    <category term="android"/>
+    <category term="kotlin"/>
+    <category term="privacy"/>
+    <category term="biometrics"/>
+    <category term="offline-first"/>
+  </entry>
+  <entry>
+    <title>Half a million sales rows in one HTML file</title>
+    <link href="https://krishkrkashyap.github.io/blog/half-a-million-rows-in-the-browser.html"/>
+    <id>https://krishkrkashyap.github.io/blog/half-a-million-rows-in-the-browser.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>A sales dashboard with no server, no database and no upload. Why the browser was the right place for the data, and how to label orders the data cannot classify.</summary>
+    <category term="analytics"/>
+    <category term="javascript"/>
+    <category term="csv"/>
+    <category term="privacy"/>
+    <category term="dashboards"/>
+  </entry>
+  <entry>
+    <title>Replacing a spreadsheet people trust, one cell at a time</title>
+    <link href="https://krishkrkashyap.github.io/blog/replacing-a-spreadsheet-people-trust.html"/>
+    <id>https://krishkrkashyap.github.io/blog/replacing-a-spreadsheet-people-trust.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>How a regression test against the original workbook made a purchase comparison tool credible, and what the spreadsheet had been calculating and ignoring.</summary>
+    <category term="testing"/>
+    <category term="typescript"/>
+    <category term="purchasing"/>
+    <category term="migration"/>
+    <category term="money"/>
+  </entry>
+  <entry>
+    <title>A multi-user cashbook on Google Sheets, taken seriously</title>
+    <link href="https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html"/>
+    <id>https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html</id>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.</summary>
+    <category term="apps-script"/>
+    <category term="google-sheets"/>
+    <category term="permissions"/>
+    <category term="accounting"/>
+    <category term="testing"/>
+  </entry>
   <entry>
     <title>Never store money in a float: integer paise and basis-point taxes</title>
     <link href="https://krishkrkashyap.github.io/blog/money-in-integer-paise.html"/>
@@ -27,12 +151,12 @@
     <title>Putting a Model Context Protocol server over a commercial POS</title>
     <link href="https://krishkrkashyap.github.io/blog/mcp-server-over-a-pos.html"/>
     <id>https://krishkrkashyap.github.io/blog/mcp-server-over-a-pos.html</id>
-    <updated>2026-09-28T00:00:00.000Z</updated>
-    <summary>How exposing a point-of-sale platform as schema-validated MCP tools replaced a drawer full of one-off analysis scripts, and what the tool boundary has to look like for a model to use it safely.</summary>
+    <updated>2026-12-24T00:00:00.000Z</updated>
+    <summary>How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of so the model does not.</summary>
     <category term="mcp"/>
     <category term="llm"/>
     <category term="ai-agents"/>
-    <category term="python"/>
+    <category term="typescript"/>
     <category term="pos"/>
   </entry>
   <entry>

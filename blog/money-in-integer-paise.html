@@ -61,18 +61,20 @@
 }
 </script>
 <style>
-  :root { --ink:#101010; --dim:#555; --line:#e2e2e2; --accent:#0a7d32; --bg:#fff; --code:#f4f4f4; }
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
   @media (prefers-color-scheme: dark) {
-    :root { --ink:#e8e8e8; --dim:#9a9a9a; --line:#2a2a2a; --accent:#00ff41; --bg:#0d0d0d; --code:#151515; }
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
   }
   * { box-sizing:border-box; }
   body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
-         font:17px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
          color:var(--ink); background:var(--bg); }
   nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
   nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
   nav a:hover { color:var(--accent); }
-  h1 { font-size:2.05rem; line-height:1.25; letter-spacing:-.6px; margin:0 0 12px; }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
   h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
   .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
   .tags { margin-top:6px; }
@@ -100,10 +102,10 @@
 </head>
 <body>
 <nav>
-  <a href="https://krishkrkashyap.github.io/">Krish Kumar</a>
-  <a href="https://krishkrkashyap.github.io/blog/">Writing</a>
-  <a href="https://krishkrkashyap.github.io/photos.html">Photos</a>
-  <a href="https://krishkrkashyap.github.io/resume.html">Résumé</a>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
   <a href="https://github.com/krishkrkashyap">GitHub</a>
   <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
 </nav>
@@ -111,7 +113,7 @@
   <h1>Never store money in a float: integer paise and basis-point taxes</h1>
   <p class="meta">
     <time datetime="2026-10-12">12 October 2026</time>
-    · by <a href="https://krishkrkashyap.github.io/">Krish Kumar</a>
+    · by <a href="/">Krish Kumar</a>
     <span class="tags"><br><span>money</span><span>typescript</span><span>pos</span><span>correctness</span><span>rounding</span></span>
   </p>
 <p>Every billing system I have replaced had the same bug waiting in it, and it is always
@@ -222,11 +224,17 @@ needing to investigate a two-rupee discrepancy. In a system handling money, "exa
 is the only acceptable tolerance — not because two rupees matters, but because an
 unexplained two rupees means you do not know what your system is doing.</p>
 </article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="tally-remoteid-does-not-deduplicate.html">Posting POS sales to Tally: REMOTEID will not save you from duplicates</a></li>
+    <li><a href="fuzzy-matching-should-only-suggest.html">Fuzzy matching should suggest, never decide</a></li>
+    <li><a href="replacing-a-spreadsheet-people-trust.html">Replacing a spreadsheet people trust, one cell at a time</a></li>
+</ul>
 <footer>
   <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
   Ahmedabad, Gujarat, India. I build applied LLM systems, agent
   architectures and the backends they run on.</p>
-  <p><a href="https://krishkrkashyap.github.io/">Portfolio</a> · <a href="https://krishkrkashyap.github.io/resume.html">Résumé</a> ·
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
   <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
   <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
 </footer>

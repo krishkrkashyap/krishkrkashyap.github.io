@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A multi-user cashbook on Google Sheets, taken seriously — Krish Kumar</title>
+<meta name="description" content="Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.">
+<link rel="canonical" href="https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Krish Kumar">
+<meta name="keywords" content="apps-script, google-sheets, permissions, accounting, testing">
+<meta property="og:type" content="article">
+<meta property="og:title" content="A multi-user cashbook on Google Sheets, taken seriously">
+<meta property="og:description" content="Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.">
+<meta property="og:url" content="https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="article:author" content="Krish Kumar">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:tag" content="apps-script">
+<meta property="article:tag" content="google-sheets">
+<meta property="article:tag" content="permissions">
+<meta property="article:tag" content="accounting">
+<meta property="article:tag" content="testing">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@krishkrkashyap">
+<meta name="twitter:title" content="A multi-user cashbook on Google Sheets, taken seriously">
+<meta name="twitter:description" content="Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "A multi-user cashbook on Google Sheets, taken seriously",
+  "description": "Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "keywords": "apps-script, google-sheets, permissions, accounting, testing",
+  "url": "https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html",
+  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/a-cashbook-on-google-sheets.html",
+  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+    "name": "Krish Kumar",
+    "alternateName": "krishkrkashyap",
+    "url": "https://krishkrkashyap.github.io/",
+    "jobTitle": "AI Engineer",
+    "sameAs": [
+      "https://github.com/krishkrkashyap",
+      "https://linkedin.com/in/krishkrkashyap",
+      "https://x.com/krishkrkashyap",
+      "https://instagram.com/krishkrkashyap",
+      "https://www.facebook.com/krishkrkashyap",
+      "https://in.pinterest.com/krishkrkashyap"
+    ]
+  },
+  "publisher": {
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  }
+}
+</script>
+<style>
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
+         color:var(--ink); background:var(--bg); }
+  nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
+  nav a:hover { color:var(--accent); }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
+  h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
+  .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
+  .tags { margin-top:6px; }
+  .tags span { display:inline-block; font-size:.74rem; color:var(--dim);
+               border:1px solid var(--line); border-radius:3px; padding:1px 7px; margin:0 5px 5px 0; }
+  p { margin:0 0 17px; }
+  ul, ol { margin:0 0 17px; padding-left:22px; }
+  li { margin-bottom:7px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px;
+        padding:15px 17px; overflow-x:auto; margin:0 0 20px; }
+  code { font:14px/1.6 ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace; }
+  p code, li code { background:var(--code); padding:1px 5px; border-radius:3px; font-size:.88em; }
+  a { color:var(--accent); }
+  strong { font-weight:650; }
+  .postlist { list-style:none; padding:0; }
+  .postlist li { margin-bottom:30px; }
+  .postlist h2 { margin:0 0 5px; font-size:1.2rem; }
+  .postlist h2 a { text-decoration:none; }
+  .postlist p { margin:0; color:var(--dim); font-size:.94rem; }
+  .postlist .when { font-size:.8rem; color:var(--dim); }
+  footer { margin-top:70px; padding-top:22px; border-top:1px solid var(--line);
+           font-size:.86rem; color:var(--dim); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
+  <a href="https://github.com/krishkrkashyap">GitHub</a>
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
+</nav>
+<article>
+  <h1>A multi-user cashbook on Google Sheets, taken seriously</h1>
+  <p class="meta">
+    <time datetime="2026-12-24">24 December 2026</time>
+    · by <a href="/">Krish Kumar</a>
+    <span class="tags"><br><span>apps-script</span><span>google-sheets</span><span>permissions</span><span>accounting</span><span>testing</span></span>
+  </p>
+<p>Petty cash needs a ledger, receipts, a few roles and a report. It does not need a monthly server
+bill. I built the cashbook on Google Apps Script, with Sheets as the database and Drive for the
+receipts. Hosting costs nothing. The price is that you have to supply the guarantees a real database
+would give you.</p>
+
+<h2>Two people, one row</h2>
+<p>A spreadsheet will happily let two requests write to the same place. Adding an entry takes a
+script lock first, so two people saving at once get two rows. It means one new entry at a time,
+which is plenty for petty cash and would not be for a till.</p>
+
+<h2>Rules live on the server</h2>
+<p>There are four roles: owner, accountant, manager and user. People only see businesses they have been
+granted. Some rules are about honesty more than access:</p>
+<ul>
+<li>Money going out needs a receipt attached. Money coming in does not.</li>
+<li>Only the owner and the accountant can backdate an entry.</li>
+<li>An entry created by paying an invoice is locked. You change the invoice.</li>
+<li>A category that is in use cannot be deleted.</li>
+</ul>
+<p>The page hides buttons people cannot use, but that is only politeness. Each rule is checked again
+in the server function, because anyone can call it without the page.</p>
+
+<h2>The first account</h2>
+<p>Every system with an admin has to create the first one somehow, and the setup function is
+an easy thing to leave lying around. Here it only works while there are no owners. After the first
+one exists, it refuses. There is nothing to remember to turn off.</p>
+
+<h2>Testing without Google</h2>
+<p>Apps Script code is awkward to test, because the interesting objects only exist in Google's
+runtime. So the logic is kept apart from them. Permission checks, balances and validation are plain
+functions that run under Node on my machine. The thin layer that touches Sheets has its own
+checks inside the script editor.</p>
+
+<h2>When to stop</h2>
+<p>Sheets is a good database until it is not. The signs are slow reads as rows pile up, or writers
+waiting on each other. By then you have a working product, real users and a clear schema, which
+is a far better starting point for PostgreSQL than a blank page.</p>
+</article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="tally-remoteid-does-not-deduplicate.html">Posting POS sales to Tally: REMOTEID will not save you from duplicates</a></li>
+    <li><a href="replacing-a-spreadsheet-people-trust.html">Replacing a spreadsheet people trust, one cell at a time</a></li>
+    <li><a href="whatsapp-task-bot-for-500-staff.html">A task bot for 500 staff who will not install another app</a></li>
+</ul>
+<footer>
+  <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
+  Ahmedabad, Gujarat, India. I build applied LLM systems, agent
+  architectures and the backends they run on.</p>
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
+  <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
+</footer>
+</body>
+</html>

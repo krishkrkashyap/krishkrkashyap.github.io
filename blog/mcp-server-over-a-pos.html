@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Putting a Model Context Protocol server over a commercial POS — Krish Kumar</title>
-<meta name="description" content="How exposing a point-of-sale platform as schema-validated MCP tools replaced a drawer full of one-off analysis scripts, and what the tool boundary has to look like for a model to use it safely.">
+<meta name="description" content="How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of so the model does not.">
 <link rel="canonical" href="https://krishkrkashyap.github.io/blog/mcp-server-over-a-pos.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
 <meta name="author" content="Krish Kumar">
-<meta name="keywords" content="mcp, llm, ai-agents, python, pos">
+<meta name="keywords" content="mcp, llm, ai-agents, typescript, pos">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Putting a Model Context Protocol server over a commercial POS">
-<meta property="og:description" content="How exposing a point-of-sale platform as schema-validated MCP tools replaced a drawer full of one-off analysis scripts, and what the tool boundary has to look like for a model to use it safely.">
+<meta property="og:description" content="How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of so the model does not.">
 <meta property="og:url" content="https://krishkrkashyap.github.io/blog/mcp-server-over-a-pos.html">
 <meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
 <meta property="article:author" content="Krish Kumar">
@@ -19,22 +19,22 @@
 <meta property="article:tag" content="mcp">
 <meta property="article:tag" content="llm">
 <meta property="article:tag" content="ai-agents">
-<meta property="article:tag" content="python">
+<meta property="article:tag" content="typescript">
 <meta property="article:tag" content="pos">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@krishkrkashyap">
 <meta name="twitter:title" content="Putting a Model Context Protocol server over a commercial POS">
-<meta name="twitter:description" content="How exposing a point-of-sale platform as schema-validated MCP tools replaced a drawer full of one-off analysis scripts, and what the tool boundary has to look like for a model to use it safely.">
+<meta name="twitter:description" content="How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of so the model does not.">
 <meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
   "headline": "Putting a Model Context Protocol server over a commercial POS",
-  "description": "How exposing a point-of-sale platform as schema-validated MCP tools replaced a drawer full of one-off analysis scripts, and what the tool boundary has to look like for a model to use it safely.",
+  "description": "How twelve MCP tools over a point-of-sale API let a model answer questions about stock, purchases and orders, and what the server has to take care of so the model does not.",
   "datePublished": "2026-09-28",
-  "dateModified": "2026-09-28",
-  "keywords": "mcp, llm, ai-agents, python, pos",
+  "dateModified": "2026-12-24",
+  "keywords": "mcp, llm, ai-agents, typescript, pos",
   "url": "https://krishkrkashyap.github.io/blog/mcp-server-over-a-pos.html",
   "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/mcp-server-over-a-pos.html",
   "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
@@ -61,18 +61,20 @@
 }
 </script>
 <style>
-  :root { --ink:#101010; --dim:#555; --line:#e2e2e2; --accent:#0a7d32; --bg:#fff; --code:#f4f4f4; }
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
   @media (prefers-color-scheme: dark) {
-    :root { --ink:#e8e8e8; --dim:#9a9a9a; --line:#2a2a2a; --accent:#00ff41; --bg:#0d0d0d; --code:#151515; }
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
   }
   * { box-sizing:border-box; }
   body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
-         font:17px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
          color:var(--ink); background:var(--bg); }
   nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
   nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
   nav a:hover { color:var(--accent); }
-  h1 { font-size:2.05rem; line-height:1.25; letter-spacing:-.6px; margin:0 0 12px; }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
   h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
   .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
   .tags { margin-top:6px; }
@@ -100,113 +102,121 @@
 </head>
 <body>
 <nav>
-  <a href="https://krishkrkashyap.github.io/">Krish Kumar</a>
-  <a href="https://krishkrkashyap.github.io/blog/">Writing</a>
-  <a href="https://krishkrkashyap.github.io/photos.html">Photos</a>
-  <a href="https://krishkrkashyap.github.io/resume.html">Résumé</a>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
   <a href="https://github.com/krishkrkashyap">GitHub</a>
   <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
 </nav>
 <article>
   <h1>Putting a Model Context Protocol server over a commercial POS</h1>
   <p class="meta">
-    <time datetime="2026-09-28">28 September 2026</time>
-    · by <a href="https://krishkrkashyap.github.io/">Krish Kumar</a>
-    <span class="tags"><br><span>mcp</span><span>llm</span><span>ai-agents</span><span>python</span><span>pos</span></span>
+    <time datetime="2026-09-28">28 September 2026</time>, updated 24 December 2026
+    · by <a href="/">Krish Kumar</a>
+    <span class="tags"><br><span>mcp</span><span>llm</span><span>ai-agents</span><span>typescript</span><span>pos</span></span>
   </p>
-<p>Before this, answering a question about the business meant writing a script. "Which
-outlet is losing the most on wastage this quarter" was twenty minutes of pulling the POS
-API, reshaping it in pandas, and printing a table. The script was then thrown away,
-because the next question was slightly different.</p>
+<p>Before this, answering a question about the business meant writing a script. "What did we
+throw away yesterday, and where" meant pulling the POS API, reshaping the rows and printing a
+table. The script was then thrown away, because the next question was slightly different.</p>
 
-<p>That is an enormous amount of work to answer a question that a person could ask in
-one sentence. So I built a <strong>Model Context Protocol server</strong> over the
-Petpooja POS cloud, and now the question <em>is</em> the one sentence.</p>
+<p>That is a lot of work to answer a question that a person could ask in one sentence. So I
+built a <strong>Model Context Protocol server</strong> over the Petpooja POS cloud, and now the
+question <em>is</em> the one sentence.</p>
 
 <h2>What MCP actually is</h2>
 
-<p>MCP is a protocol for handing a model a set of callable tools, each with a declared
-JSON schema for its arguments and its return shape. The model does not see your API. It
-sees a menu of named operations with typed parameters, and it picks one.</p>
+<p>MCP is a protocol for handing a model a set of callable tools, each with a declared schema
+for its arguments. The model does not see your API. It sees a menu of named operations with
+typed parameters, and it picks one.</p>
 
-<p>The interesting part is not the plumbing — the SDK handles that. The interesting part
-is <strong>where you draw the tool boundary</strong>, because that decision determines
-whether the model is useful or dangerous.</p>
+<p>The plumbing is the easy part. The server is TypeScript on the official SDK, it runs over
+standard input and output, and the arguments are described with Zod. The interesting part is
+deciding what the server takes care of, so that the model does not have to.</p>
 
-<h2>Wrong boundary: mirror the REST API</h2>
+<h2>Twelve tools</h2>
 
-<p>My first attempt exposed the POS endpoints roughly one-to-one. Fourteen endpoints
-became fourteen tools. It worked, in the sense that calls succeeded, and it was close to
-useless.</p>
+<pre><code>read     list_outlets  get_stock  get_purchases  get_sales  get_orders
+write    create_purchase  create_purchase_return  create_sale
+         create_sales_return  create_transfer  create_raw_material
+check    validate_purchase_order</code></pre>
 
-<p>The model would fetch a raw order list, get back several thousand records, and then
-try to reason about them in the context window. It ran out of room, and the arithmetic it
-did on the records it could see was arithmetic a database should have done. A model is a
-bad place to do a <code>GROUP BY</code>.</p>
+<p>They stay close to the API, one tool for each thing it can do. That keeps the server small
+and easy to reason about. It also has a cost, which I come back to at the end.</p>
 
-<h2>Right boundary: expose the questions, not the endpoints</h2>
+<h2>Keep the quirks inside the server</h2>
 
-<p>The tools that work are shaped like the questions people actually ask:</p>
+<p>Every vendor API has rules you only learn by getting them wrong. This one hands out fifty
+records at a time and expects you to ask again with the last ID. Ask for stock on 6 May and you
+get the close of 5 May. Some calls want a date with the year first, others with the day first.</p>
 
-<pre><code>sales_by_outlet(date_from, date_to, segment=None)
-wastage_summary(outlet_id, period)
-item_movement(item_name, outlet_id=None, period="30d")
-price_variance(outlet_id, period)
-stock_on_hand(outlet_id, category=None)</code></pre>
+<p>Paging can be hidden completely. The server follows the last ID until a short page arrives,
+up to a hundred pages, so the model makes one call and gets the whole range. The date rules cannot be hidden, because
+the model is the one choosing the date. They are written into each tool's description, which is
+the one piece of documentation a model always reads.</p>
 
-<p>Each one does its aggregation in PostgreSQL and returns tens of rows, not thousands.
-The model receives a small, already-correct result and spends its effort on
-interpretation, which is the part it is genuinely good at.</p>
+<h2>Let people name things the way they talk</h2>
 
-<p>This is the whole lesson, and it transfers to any agent you build:
-<strong>a tool should return an answer, not a dataset.</strong> If the model has to
-aggregate what you handed back, you drew the boundary one level too low.</p>
+<p>The API identifies a branch by a code. People use its name, and they are not careful about
+it. So names are compared with case, spaces and punctuation stripped out:</p>
 
-<h2>Schemas are a safety mechanism, not documentation</h2>
+<pre><code>const clean = (s) =&gt; s.trim().toLowerCase().replace(/[^a-z0-9]+/g, '');
 
-<p>Every argument is validated before anything executes. <code>outlet_id</code> must be
-an integer that exists. <code>period</code> must match a known pattern. Dates must
-parse, and the range cannot exceed a year.</p>
+clean('North Branch')    // northbranch
+clean('north-branch ')   // northbranch</code></pre>
 
-<p>This matters more than it does in ordinary code, because the caller is a language
-model and a language model will confidently pass <code>outlet_id="the Prahlad Nagar
-one"</code>. With a schema that is a clean validation error the model can read and
-correct in one turn. Without one it is a confusing 500 from a vendor API, or worse, a
-query that silently returns nothing and gets reported as "no wastage this quarter".</p>
+<p>When nothing matches, the error lists the names that would have worked. This matters more
+than it does in ordinary code, because the caller is a language model. A message that names the
+valid options is something it can read and correct in one turn. An empty result that gets
+reported as "no wastage yesterday" is how a confidently wrong answer ends up in front of a
+business owner.</p>
 
-<p>A tool that fails loudly is a tool a model can use. A tool that fails quietly is how
-you get a confidently wrong answer in front of a business owner.</p>
+<h2>Reading is wide, writing is narrow</h2>
 
-<h2>Read-only, deliberately</h2>
+<p>Ask for stock without naming a branch and the server asks all of them at once, then labels
+each answer with the branch it came from.</p>
 
-<p>Every tool on this server reads. None of them writes. No tool voids a bill, adjusts
-stock, or changes a price.</p>
+<p>Writes do not work that way. Six of the tools create records: purchases, sales, returns,
+transfers and new raw materials. Each of those goes to exactly one branch, and a request to
+write to all of them is refused. The risk is not symmetric. A wrong read wastes a minute. A
+wrong write leaves a ledger that somebody has to repair by hand.</p>
 
-<p>That was not a technical limitation and it would not have been hard to add. It is
-that the value here is entirely in the asking, and the risk of a write path is entirely
-asymmetric. The upside of "the model can also fix it" is small; the downside of a model
-confidently adjusting stock on a misparsed instruction is a corrupted inventory ledger
-that someone has to reconstruct by hand.</p>
+<p>The server has no approval step of its own. MCP clients can ask a person before they run a
+tool, and for these six that prompt should stay on. A
+<a href="fuzzy-matching-should-only-suggest.html">vendor payment bot</a> I built goes further: it
+drafts every message, and nothing is sent until someone approves it.</p>
 
-<p>When write operations do become worth it, they go behind an explicit human approval
-step — the model drafts the mutation, a person confirms it, and only then does it
-execute. I use exactly that pattern in a vendor-payment bot elsewhere in the estate: it
-drafts the message from the bank statement, and a human presses send.</p>
+<h2>What it does not do yet</h2>
+
+<p>The read tools return records, not answers. One day at one branch is a comfortable amount of
+text for a model. A quarter across every branch is not, and a model is a bad place to do a
+<code>GROUP BY</code>. Tools shaped like the questions people ask, such as wastage by branch,
+would do the adding up first and return ten lines in place of thousands.</p>
+
+<p>That is the lesson, and it transfers to any agent you build: <strong>a tool should return an
+answer, not a dataset</strong>. If the model has to aggregate what you handed back, you drew the
+boundary one level too low.</p>
 
 <h2>What changed</h2>
 
-<p>The scripts are gone. Questions that used to cost twenty minutes cost one sentence,
-and — more useful than the speed — people now ask questions they previously would not
-have bothered to ask, because the cost of asking fell to roughly zero.</p>
+<p>A question that used to need a script now needs a sentence. More useful than the speed,
+people now ask questions they previously would not have bothered to ask, because the cost of
+asking fell to roughly zero.</p>
 
-<p>That is the actual return on an MCP server. Not that it answers faster, but that it
-changes which questions are worth asking.</p>
+<p>That is the actual return on an MCP server. Not that it answers faster, but that it changes
+which questions are worth asking.</p>
 </article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="tally-remoteid-does-not-deduplicate.html">Posting POS sales to Tally: REMOTEID will not save you from duplicates</a></li>
+    <li><a href="money-in-integer-paise.html">Never store money in a float: integer paise and basis-point taxes</a></li>
+    <li><a href="whatsapp-task-bot-for-500-staff.html">A task bot for 500 staff who will not install another app</a></li>
+</ul>
 <footer>
   <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
   Ahmedabad, Gujarat, India. I build applied LLM systems, agent
   architectures and the backends they run on.</p>
-  <p><a href="https://krishkrkashyap.github.io/">Portfolio</a> · <a href="https://krishkrkashyap.github.io/resume.html">Résumé</a> ·
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
   <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
   <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
 </footer>

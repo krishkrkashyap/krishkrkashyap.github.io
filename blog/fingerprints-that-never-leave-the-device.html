@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>An attendance kiosk where fingerprints never leave the device — Krish Kumar</title>
+<meta name="description" content="Design notes for an offline-first Android attendance kiosk: on-device matching, a punch queue, and a server that does not trust the client about location.">
+<link rel="canonical" href="https://krishkrkashyap.github.io/blog/fingerprints-that-never-leave-the-device.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Krish Kumar">
+<meta name="keywords" content="android, kotlin, privacy, biometrics, offline-first">
+<meta property="og:type" content="article">
+<meta property="og:title" content="An attendance kiosk where fingerprints never leave the device">
+<meta property="og:description" content="Design notes for an offline-first Android attendance kiosk: on-device matching, a punch queue, and a server that does not trust the client about location.">
+<meta property="og:url" content="https://krishkrkashyap.github.io/blog/fingerprints-that-never-leave-the-device.html">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="article:author" content="Krish Kumar">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:tag" content="android">
+<meta property="article:tag" content="kotlin">
+<meta property="article:tag" content="privacy">
+<meta property="article:tag" content="biometrics">
+<meta property="article:tag" content="offline-first">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@krishkrkashyap">
+<meta name="twitter:title" content="An attendance kiosk where fingerprints never leave the device">
+<meta name="twitter:description" content="Design notes for an offline-first Android attendance kiosk: on-device matching, a punch queue, and a server that does not trust the client about location.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "An attendance kiosk where fingerprints never leave the device",
+  "description": "Design notes for an offline-first Android attendance kiosk: on-device matching, a punch queue, and a server that does not trust the client about location.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "keywords": "android, kotlin, privacy, biometrics, offline-first",
+  "url": "https://krishkrkashyap.github.io/blog/fingerprints-that-never-leave-the-device.html",
+  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/fingerprints-that-never-leave-the-device.html",
+  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+    "name": "Krish Kumar",
+    "alternateName": "krishkrkashyap",
+    "url": "https://krishkrkashyap.github.io/",
+    "jobTitle": "AI Engineer",
+    "sameAs": [
+      "https://github.com/krishkrkashyap",
+      "https://linkedin.com/in/krishkrkashyap",
+      "https://x.com/krishkrkashyap",
+      "https://instagram.com/krishkrkashyap",
+      "https://www.facebook.com/krishkrkashyap",
+      "https://in.pinterest.com/krishkrkashyap"
+    ]
+  },
+  "publisher": {
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  }
+}
+</script>
+<style>
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
+         color:var(--ink); background:var(--bg); }
+  nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
+  nav a:hover { color:var(--accent); }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
+  h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
+  .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
+  .tags { margin-top:6px; }
+  .tags span { display:inline-block; font-size:.74rem; color:var(--dim);
+               border:1px solid var(--line); border-radius:3px; padding:1px 7px; margin:0 5px 5px 0; }
+  p { margin:0 0 17px; }
+  ul, ol { margin:0 0 17px; padding-left:22px; }
+  li { margin-bottom:7px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px;
+        padding:15px 17px; overflow-x:auto; margin:0 0 20px; }
+  code { font:14px/1.6 ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace; }
+  p code, li code { background:var(--code); padding:1px 5px; border-radius:3px; font-size:.88em; }
+  a { color:var(--accent); }
+  strong { font-weight:650; }
+  .postlist { list-style:none; padding:0; }
+  .postlist li { margin-bottom:30px; }
+  .postlist h2 { margin:0 0 5px; font-size:1.2rem; }
+  .postlist h2 a { text-decoration:none; }
+  .postlist p { margin:0; color:var(--dim); font-size:.94rem; }
+  .postlist .when { font-size:.8rem; color:var(--dim); }
+  footer { margin-top:70px; padding-top:22px; border-top:1px solid var(--line);
+           font-size:.86rem; color:var(--dim); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
+  <a href="https://github.com/krishkrkashyap">GitHub</a>
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
+</nav>
+<article>
+  <h1>An attendance kiosk where fingerprints never leave the device</h1>
+  <p class="meta">
+    <time datetime="2026-12-24">24 December 2026</time>
+    · by <a href="/">Krish Kumar</a>
+    <span class="tags"><br><span>android</span><span>kotlin</span><span>privacy</span><span>biometrics</span><span>offline-first</span></span>
+  </p>
+<p>You can reset a password. You cannot reset a finger. That was the starting point for an
+attendance kiosk I built for Android, with a USB fingerprint reader attached: whatever else
+the system does, it should not create a central database of fingerprints.</p>
+
+<h2>What the server knows</h2>
+<p>Templates are captured on the kiosk and stored in its local Room database. Matching happens there.
+The server receives an employee number, a time and a location. For enrolment it gets a reference
+string, which is a marker for record keeping and contains nothing biometric.</p>
+<p>If someone copied the whole backend, they would have an attendance log and no fingerprints.</p>
+
+<h2>One against many, on a phone</h2>
+<p>The reader's SDK compares one template with another. Identification means comparing the new
+capture with every enrolled person and keeping the best score, provided it passes a threshold. For
+the few hundred people the kiosk is designed for, a plain loop is enough. There is no index and no
+clever search, and I would only add one if a measurement asked for it.</p>
+<p>Below the threshold, the screen says the person was not found and asks them to try again. Guessing the
+nearest colleague would be worse than failing.</p>
+
+<h2>The network is optional</h2>
+<p>Capture, matching and the location check all work with no connection. Punches go into a local
+queue and a WorkManager job sends them once the network is back. The queue keeps the time of the
+punch itself, so a delayed upload does not make anyone late.</p>
+
+<h2>The kiosk advises, the server decides</h2>
+<p>The app works out the distance from the site so it can respond immediately. The server then calculates
+it again from the coordinates and makes the actual decision. A client that says "I am in range"
+is only making a claim.</p>
+
+<h2>Hardware behind an interface</h2>
+<p>The scanner sits behind a small interface with four methods: start, capture, compare, release.
+A fake version lets every other part be tested on a laptop: the matching, the queue, the
+location maths and the sync. Only the thin wrapper around the vendor's SDK needs the physical
+reader on the desk.</p>
+<p>That split also makes it honest about what tests can prove. The match threshold is a
+sensible starting value, and the right one comes from trying real fingers, including wet and
+floury ones.</p>
+</article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="half-a-million-rows-in-the-browser.html">Half a million sales rows in one HTML file</a></li>
+    <li><a href="whatsapp-task-bot-for-500-staff.html">A task bot for 500 staff who will not install another app</a></li>
+    <li><a href="tally-remoteid-does-not-deduplicate.html">Posting POS sales to Tally: REMOTEID will not save you from duplicates</a></li>
+</ul>
+<footer>
+  <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
+  Ahmedabad, Gujarat, India. I build applied LLM systems, agent
+  architectures and the backends they run on.</p>
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
+  <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
+</footer>
+</body>
+</html>

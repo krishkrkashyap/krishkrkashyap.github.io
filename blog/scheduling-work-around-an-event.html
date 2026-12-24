@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scheduling a wedding: work hangs off the event, not the clock — Krish Kumar</title>
+<meta name="description" content="A recurring task scheduler is the wrong shape for catering. How signed offsets, a finite plan and one pure function replaced it in a WhatsApp operations agent.">
+<link rel="canonical" href="https://krishkrkashyap.github.io/blog/scheduling-work-around-an-event.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Krish Kumar">
+<meta name="keywords" content="scheduling, agents, whatsapp, python, design">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Scheduling a wedding: work hangs off the event, not the clock">
+<meta property="og:description" content="A recurring task scheduler is the wrong shape for catering. How signed offsets, a finite plan and one pure function replaced it in a WhatsApp operations agent.">
+<meta property="og:url" content="https://krishkrkashyap.github.io/blog/scheduling-work-around-an-event.html">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="article:author" content="Krish Kumar">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:tag" content="scheduling">
+<meta property="article:tag" content="agents">
+<meta property="article:tag" content="whatsapp">
+<meta property="article:tag" content="python">
+<meta property="article:tag" content="design">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@krishkrkashyap">
+<meta name="twitter:title" content="Scheduling a wedding: work hangs off the event, not the clock">
+<meta name="twitter:description" content="A recurring task scheduler is the wrong shape for catering. How signed offsets, a finite plan and one pure function replaced it in a WhatsApp operations agent.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Scheduling a wedding: work hangs off the event, not the clock",
+  "description": "A recurring task scheduler is the wrong shape for catering. How signed offsets, a finite plan and one pure function replaced it in a WhatsApp operations agent.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "keywords": "scheduling, agents, whatsapp, python, design",
+  "url": "https://krishkrkashyap.github.io/blog/scheduling-work-around-an-event.html",
+  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/scheduling-work-around-an-event.html",
+  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+    "name": "Krish Kumar",
+    "alternateName": "krishkrkashyap",
+    "url": "https://krishkrkashyap.github.io/",
+    "jobTitle": "AI Engineer",
+    "sameAs": [
+      "https://github.com/krishkrkashyap",
+      "https://linkedin.com/in/krishkrkashyap",
+      "https://x.com/krishkrkashyap",
+      "https://instagram.com/krishkrkashyap",
+      "https://www.facebook.com/krishkrkashyap",
+      "https://in.pinterest.com/krishkrkashyap"
+    ]
+  },
+  "publisher": {
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  }
+}
+</script>
+<style>
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
+         color:var(--ink); background:var(--bg); }
+  nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
+  nav a:hover { color:var(--accent); }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
+  h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
+  .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
+  .tags { margin-top:6px; }
+  .tags span { display:inline-block; font-size:.74rem; color:var(--dim);
+               border:1px solid var(--line); border-radius:3px; padding:1px 7px; margin:0 5px 5px 0; }
+  p { margin:0 0 17px; }
+  ul, ol { margin:0 0 17px; padding-left:22px; }
+  li { margin-bottom:7px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px;
+        padding:15px 17px; overflow-x:auto; margin:0 0 20px; }
+  code { font:14px/1.6 ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace; }
+  p code, li code { background:var(--code); padding:1px 5px; border-radius:3px; font-size:.88em; }
+  a { color:var(--accent); }
+  strong { font-weight:650; }
+  .postlist { list-style:none; padding:0; }
+  .postlist li { margin-bottom:30px; }
+  .postlist h2 { margin:0 0 5px; font-size:1.2rem; }
+  .postlist h2 a { text-decoration:none; }
+  .postlist p { margin:0; color:var(--dim); font-size:.94rem; }
+  .postlist .when { font-size:.8rem; color:var(--dim); }
+  footer { margin-top:70px; padding-top:22px; border-top:1px solid var(--line);
+           font-size:.86rem; color:var(--dim); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
+  <a href="https://github.com/krishkrkashyap">GitHub</a>
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
+</nav>
+<article>
+  <h1>Scheduling a wedding: work hangs off the event, not the clock</h1>
+  <p class="meta">
+    <time datetime="2026-12-24">24 December 2026</time>
+    · by <a href="/">Krish Kumar</a>
+    <span class="tags"><br><span>scheduling</span><span>agents</span><span>whatsapp</span><span>python</span><span>design</span></span>
+  </p>
+<p>I had a WhatsApp bot that handled recurring work well: clean the machine every morning, check
+the fridge every four hours. Then the catering team wanted it for weddings, and the scheduler
+turned out to be the wrong shape.</p>
+
+<h2>Recurring clocks ask the wrong question</h2>
+<p>The old scheduler woke up and asked every procedure, "should you fire now?" It compared
+times, weekdays and intervals, and kept a last-triggered date so nothing fired twice. That
+works for work that repeats forever.</p>
+<p>A wedding does not repeat. The menu is locked seven days before. Breakdown starts two hours
+after. Each step only means something relative to the start of the event, and when the start
+moves, all of it moves.</p>
+
+<h2>Signed offsets</h2>
+<p>So a step stores a signed number of minutes from the event start. Menu lock is
+<code>-10080</code>. Breakdown is <code>+120</code>. Some steps do repeat, such as a 07:00
+breakfast setup across a three-day wedding, but only between the start and the end of the
+event.</p>
+<p>That last detail changes everything. The window is finite, so the entire plan can be worked
+out in advance:</p>
+<pre><code>plan_executions(event, steps) -> list[PlannedExecution]</code></pre>
+<p>No database, no clock, no WhatsApp. It takes an event and returns what should happen and when.
+All the difficult logic sits in one pure function that can be tested without fixtures. The
+running scheduler shrinks to a simple scan: which rows are due, for events that are active?</p>
+
+<h2>Problems that disappeared</h2>
+<ul>
+<li><strong>Drafts stay silent.</strong> A draft event has no executions, so there is no mute flag
+to forget.</li>
+<li><strong>Nothing fires twice.</strong> An execution is a row with a status, not a calculation
+repeated on every tick.</li>
+<li><strong>Moving the event is easy.</strong> Pending rows are worked out again from the new
+start. Finished ones stay as they were.</li>
+</ul>
+
+<h2>The case I am glad I thought about</h2>
+<p>Someone activates an event three days before the wedding. The seven-day step is already late.
+A simple system would notice every overdue step at once and message the whole crew in a burst.
+Here, those steps are marked as overdue at activation and shown to the admin as a list. The
+bot never sends them after the fact.</p>
+
+<h2>Templates are copied, not linked</h2>
+<p>A playbook for weddings is imported into each event as a snapshot. Improve the playbook later
+and past weddings still read exactly as they were run. When you need to know what happened on
+the night, that is the version you want.</p>
+<p>I also built a version of this inside a fork of
+<a href="https://github.com/mrifqidaffaaditya/WA-AKG">WA-AKG</a>, an open-source WhatsApp gateway by
+M. Rifqi Daffa Aditya. There the steps hang off milestones such as arrival or service start, so
+moving one milestone moves everything anchored to it.</p>
+</article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="whatsapp-task-bot-for-500-staff.html">A task bot for 500 staff who will not install another app</a></li>
+    <li><a href="fuzzy-matching-should-only-suggest.html">Fuzzy matching should suggest, never decide</a></li>
+    <li><a href="word-menu-to-print-ready-pdf.html">From a plain Word menu to a designed PDF: let the browser break the pages</a></li>
+</ul>
+<footer>
+  <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
+  Ahmedabad, Gujarat, India. I build applied LLM systems, agent
+  architectures and the backends they run on.</p>
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
+  <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
+</footer>
+</body>
+</html>

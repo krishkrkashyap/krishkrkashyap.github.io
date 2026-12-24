@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fuzzy matching should suggest, never decide — Krish Kumar</title>
+<meta name="description" content="A bot that tells vendors their payment was released has to message the right person once. The matching rules, the approval step, and what to do when a send times out.">
+<link rel="canonical" href="https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Krish Kumar">
+<meta name="keywords" content="automation, typescript, correctness, whatsapp, sqlite">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fuzzy matching should suggest, never decide">
+<meta property="og:description" content="A bot that tells vendors their payment was released has to message the right person once. The matching rules, the approval step, and what to do when a send times out.">
+<meta property="og:url" content="https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="article:author" content="Krish Kumar">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:tag" content="automation">
+<meta property="article:tag" content="typescript">
+<meta property="article:tag" content="correctness">
+<meta property="article:tag" content="whatsapp">
+<meta property="article:tag" content="sqlite">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@krishkrkashyap">
+<meta name="twitter:title" content="Fuzzy matching should suggest, never decide">
+<meta name="twitter:description" content="A bot that tells vendors their payment was released has to message the right person once. The matching rules, the approval step, and what to do when a send times out.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Fuzzy matching should suggest, never decide",
+  "description": "A bot that tells vendors their payment was released has to message the right person once. The matching rules, the approval step, and what to do when a send times out.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "keywords": "automation, typescript, correctness, whatsapp, sqlite",
+  "url": "https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html",
+  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/fuzzy-matching-should-only-suggest.html",
+  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+    "name": "Krish Kumar",
+    "alternateName": "krishkrkashyap",
+    "url": "https://krishkrkashyap.github.io/",
+    "jobTitle": "AI Engineer",
+    "sameAs": [
+      "https://github.com/krishkrkashyap",
+      "https://linkedin.com/in/krishkrkashyap",
+      "https://x.com/krishkrkashyap",
+      "https://instagram.com/krishkrkashyap",
+      "https://www.facebook.com/krishkrkashyap",
+      "https://in.pinterest.com/krishkrkashyap"
+    ]
+  },
+  "publisher": {
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  }
+}
+</script>
+<style>
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
+         color:var(--ink); background:var(--bg); }
+  nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
+  nav a:hover { color:var(--accent); }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
+  h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
+  .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
+  .tags { margin-top:6px; }
+  .tags span { display:inline-block; font-size:.74rem; color:var(--dim);
+               border:1px solid var(--line); border-radius:3px; padding:1px 7px; margin:0 5px 5px 0; }
+  p { margin:0 0 17px; }
+  ul, ol { margin:0 0 17px; padding-left:22px; }
+  li { margin-bottom:7px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px;
+        padding:15px 17px; overflow-x:auto; margin:0 0 20px; }
+  code { font:14px/1.6 ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace; }
+  p code, li code { background:var(--code); padding:1px 5px; border-radius:3px; font-size:.88em; }
+  a { color:var(--accent); }
+  strong { font-weight:650; }
+  .postlist { list-style:none; padding:0; }
+  .postlist li { margin-bottom:30px; }
+  .postlist h2 { margin:0 0 5px; font-size:1.2rem; }
+  .postlist h2 a { text-decoration:none; }
+  .postlist p { margin:0; color:var(--dim); font-size:.94rem; }
+  .postlist .when { font-size:.8rem; color:var(--dim); }
+  footer { margin-top:70px; padding-top:22px; border-top:1px solid var(--line);
+           font-size:.86rem; color:var(--dim); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
+  <a href="https://github.com/krishkrkashyap">GitHub</a>
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
+</nav>
+<article>
+  <h1>Fuzzy matching should suggest, never decide</h1>
+  <p class="meta">
+    <time datetime="2026-12-24">24 December 2026</time>
+    · by <a href="/">Krish Kumar</a>
+    <span class="tags"><br><span>automation</span><span>typescript</span><span>correctness</span><span>whatsapp</span><span>sqlite</span></span>
+  </p>
+<p>The accounts team releases a batch of payments, then someone tells each vendor. It is slow,
+repetitive work and an obvious thing to automate. It is also a program that can tell the
+wrong business about someone else's money, so most of the effort went into what it refuses
+to do.</p>
+
+<h2>Three tiers, one of them automatic</h2>
+<p>A bank statement has a beneficiary name. The vendor list has a slightly different one. String
+similarity will match most of them, and it is very tempting to pick a threshold, say 0.9,
+and move on.</p>
+<p>The trouble is that a wrong match looks the same as a right one. So a payment only counts as
+matched when the name is exactly equal to a saved alias, a beneficiary name or a vendor name:</p>
+<pre><code>AUTO       exact match, ready to approve in one click
+CONFIRM    something close exists, a person must choose
+UNMATCHED  nothing close enough to suggest</code></pre>
+<p>Similarity scores are only used to fill the dropdown in the middle tier. If two vendors share a
+beneficiary name, that is not an exact match either. Both are shown and a person picks.</p>
+
+<h2>Let it learn from the person</h2>
+<p>Picking a vendor by hand has a "remember" box. Tick it and the statement's spelling is saved as an
+alias. Next month that name matches exactly. The system improves through decisions people
+actually made, and you can read the list of what it has learned.</p>
+
+<h2>A timeout is not a failure</h2>
+<p>The first version retried failed sends. Then a vendor could be told about the same payment twice,
+because the message had arrived and only the acknowledgement was lost.</p>
+<p>Now, before sending again, the bot looks in that chat for the exact text. Every message carries the
+bank's reference number, so a match can only be the same payment. If it is there, the send is
+recorded as a success. If the check itself fails, it sends anyway. A duplicate is a small
+embarrassment. A notification that silently never went out is worse.</p>
+
+<h2>Check the statement against itself</h2>
+<p>The bank prints its own total and payment count under the table. The import compares both with
+the rows it read. A mismatch means a row was skipped or a footer was read as a payment, and
+you want to find that out before anybody is messaged.</p>
+
+<h2>The rule I kept</h2>
+<p>Nothing leaves the machine without a click from a person. Everything else is there to make that
+click quick and well informed.</p>
+</article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="tally-remoteid-does-not-deduplicate.html">Posting POS sales to Tally: REMOTEID will not save you from duplicates</a></li>
+    <li><a href="money-in-integer-paise.html">Never store money in a float: integer paise and basis-point taxes</a></li>
+    <li><a href="whatsapp-task-bot-for-500-staff.html">A task bot for 500 staff who will not install another app</a></li>
+</ul>
+<footer>
+  <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
+  Ahmedabad, Gujarat, India. I build applied LLM systems, agent
+  architectures and the backends they run on.</p>
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
+  <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
+</footer>
+</body>
+</html>

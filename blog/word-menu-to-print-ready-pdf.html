@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From a plain Word menu to a designed PDF: let the browser break the pages — Krish Kumar</title>
+<meta name="description" content="Turning unstyled catering menus into photographed PDFs with FastAPI and Gotenberg, and the CSS rules that made page breaks behave in Chromium.">
+<link rel="canonical" href="https://krishkrkashyap.github.io/blog/word-menu-to-print-ready-pdf.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Krish Kumar">
+<meta name="keywords" content="pdf, css, python, fastapi, documents, gotenberg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="From a plain Word menu to a designed PDF: let the browser break the pages">
+<meta property="og:description" content="Turning unstyled catering menus into photographed PDFs with FastAPI and Gotenberg, and the CSS rules that made page breaks behave in Chromium.">
+<meta property="og:url" content="https://krishkrkashyap.github.io/blog/word-menu-to-print-ready-pdf.html">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="article:author" content="Krish Kumar">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:tag" content="pdf">
+<meta property="article:tag" content="css">
+<meta property="article:tag" content="python">
+<meta property="article:tag" content="fastapi">
+<meta property="article:tag" content="documents">
+<meta property="article:tag" content="gotenberg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@krishkrkashyap">
+<meta name="twitter:title" content="From a plain Word menu to a designed PDF: let the browser break the pages">
+<meta name="twitter:description" content="Turning unstyled catering menus into photographed PDFs with FastAPI and Gotenberg, and the CSS rules that made page breaks behave in Chromium.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "From a plain Word menu to a designed PDF: let the browser break the pages",
+  "description": "Turning unstyled catering menus into photographed PDFs with FastAPI and Gotenberg, and the CSS rules that made page breaks behave in Chromium.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "keywords": "pdf, css, python, fastapi, documents, gotenberg",
+  "url": "https://krishkrkashyap.github.io/blog/word-menu-to-print-ready-pdf.html",
+  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/word-menu-to-print-ready-pdf.html",
+  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+    "name": "Krish Kumar",
+    "alternateName": "krishkrkashyap",
+    "url": "https://krishkrkashyap.github.io/",
+    "jobTitle": "AI Engineer",
+    "sameAs": [
+      "https://github.com/krishkrkashyap",
+      "https://linkedin.com/in/krishkrkashyap",
+      "https://x.com/krishkrkashyap",
+      "https://instagram.com/krishkrkashyap",
+      "https://www.facebook.com/krishkrkashyap",
+      "https://in.pinterest.com/krishkrkashyap"
+    ]
+  },
+  "publisher": {
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  }
+}
+</script>
+<style>
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
+         color:var(--ink); background:var(--bg); }
+  nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
+  nav a:hover { color:var(--accent); }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
+  h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
+  .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
+  .tags { margin-top:6px; }
+  .tags span { display:inline-block; font-size:.74rem; color:var(--dim);
+               border:1px solid var(--line); border-radius:3px; padding:1px 7px; margin:0 5px 5px 0; }
+  p { margin:0 0 17px; }
+  ul, ol { margin:0 0 17px; padding-left:22px; }
+  li { margin-bottom:7px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px;
+        padding:15px 17px; overflow-x:auto; margin:0 0 20px; }
+  code { font:14px/1.6 ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace; }
+  p code, li code { background:var(--code); padding:1px 5px; border-radius:3px; font-size:.88em; }
+  a { color:var(--accent); }
+  strong { font-weight:650; }
+  .postlist { list-style:none; padding:0; }
+  .postlist li { margin-bottom:30px; }
+  .postlist h2 { margin:0 0 5px; font-size:1.2rem; }
+  .postlist h2 a { text-decoration:none; }
+  .postlist p { margin:0; color:var(--dim); font-size:.94rem; }
+  .postlist .when { font-size:.8rem; color:var(--dim); }
+  footer { margin-top:70px; padding-top:22px; border-top:1px solid var(--line);
+           font-size:.86rem; color:var(--dim); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
+  <a href="https://github.com/krishkrkashyap">GitHub</a>
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
+</nav>
+<article>
+  <h1>From a plain Word menu to a designed PDF: let the browser break the pages</h1>
+  <p class="meta">
+    <time datetime="2026-12-24">24 December 2026</time>
+    · by <a href="/">Krish Kumar</a>
+    <span class="tags"><br><span>pdf</span><span>css</span><span>python</span><span>fastapi</span><span>documents</span><span>gotenberg</span></span>
+  </p>
+<p>A catering menu starts life as a Word file with no styles: a list of dishes, some with
+descriptions, most without. The client expects a designed booklet with photographs. I built a
+service that gets from one to the other, and most of what I learned was about page breaks.</p>
+
+<h2>The mistake: fitting pages myself</h2>
+<p>My first version estimated the height of each block in Python, packed blocks into pages and
+clipped whatever was left. Whenever an estimate was off by a few millimetres, a photo was cut
+in half.</p>
+<p>The browser already knows how tall everything is. I deleted the packing code, let the content
+flow, and gave Chromium rules about what has to stay together. Gotenberg runs Chromium in a
+container and returns the PDF.</p>
+
+<h2>Rules that survived contact with real menus</h2>
+<ul>
+<li><strong>No flex or grid around things that must not split.</strong> In my output, Chromium
+ignored <code>break-inside: avoid</code> inside those containers. Plain blocks and a table for the
+photo and text pairing behaved.</li>
+<li><strong>Space blocks with padding, not margins.</strong> Margins are dropped at a page break. Padding
+survives, so the first block on a new page keeps clear of the edge.</li>
+<li><strong>Set the page margin to zero.</strong> Fixed backgrounds are clipped to the page content
+box, so any margin puts a white frame around the texture. The safe area is padding.</li>
+<li><strong>Keep the last two blocks together.</strong>
+<code>.block:nth-last-child(2) { break-after: avoid }</code> stops one lonely dish ending up on its
+own page.</li>
+</ul>
+
+<h2>Measure the output</h2>
+<p>I cannot look at every page of every theme, so a script opens the finished PDF and fails if anything
+sits within 6mm of the trim or if a page is nearly empty. A theme that does not pass is not
+added.</p>
+
+<h2>The preview is the real thing</h2>
+<p>The editor's preview calls the same render function that produces the PDF. Rebuilding the layout in
+JavaScript would respond faster, and it would drift. The first person to notice the drift
+would be a client.</p>
+
+<h2>Corrections that stick</h2>
+<p>Upload a proper photograph of a dish and it is stored under that dish's name, so every later menu uses
+it. Fix a section title and the correction goes back into the library the enrichment step
+reads from. Generated photos are placeholders until someone does this. A model does not know what
+your kitchen's food looks like.</p>
+<p>And some text never goes near a model. Terms and conditions are copied word for word.</p>
+</article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="whatsapp-task-bot-for-500-staff.html">A task bot for 500 staff who will not install another app</a></li>
+    <li><a href="scheduling-work-around-an-event.html">Scheduling a wedding: work hangs off the event, not the clock</a></li>
+    <li><a href="tally-remoteid-does-not-deduplicate.html">Posting POS sales to Tally: REMOTEID will not save you from duplicates</a></li>
+</ul>
+<footer>
+  <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
+  Ahmedabad, Gujarat, India. I build applied LLM systems, agent
+  architectures and the backends they run on.</p>
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
+  <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
+</footer>
+</body>
+</html>

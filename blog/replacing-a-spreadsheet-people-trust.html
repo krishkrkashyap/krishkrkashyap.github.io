@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Replacing a spreadsheet people trust, one cell at a time — Krish Kumar</title>
+<meta name="description" content="How a regression test against the original workbook made a purchase comparison tool credible, and what the spreadsheet had been calculating and ignoring.">
+<link rel="canonical" href="https://krishkrkashyap.github.io/blog/replacing-a-spreadsheet-people-trust.html">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta name="author" content="Krish Kumar">
+<meta name="keywords" content="testing, typescript, purchasing, migration, money">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Replacing a spreadsheet people trust, one cell at a time">
+<meta property="og:description" content="How a regression test against the original workbook made a purchase comparison tool credible, and what the spreadsheet had been calculating and ignoring.">
+<meta property="og:url" content="https://krishkrkashyap.github.io/blog/replacing-a-spreadsheet-people-trust.html">
+<meta property="og:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<meta property="article:author" content="Krish Kumar">
+<meta property="article:published_time" content="2026-12-24">
+<meta property="article:tag" content="testing">
+<meta property="article:tag" content="typescript">
+<meta property="article:tag" content="purchasing">
+<meta property="article:tag" content="migration">
+<meta property="article:tag" content="money">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:creator" content="@krishkrkashyap">
+<meta name="twitter:title" content="Replacing a spreadsheet people trust, one cell at a time">
+<meta name="twitter:description" content="How a regression test against the original workbook made a purchase comparison tool credible, and what the spreadsheet had been calculating and ignoring.">
+<meta name="twitter:image" content="https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Replacing a spreadsheet people trust, one cell at a time",
+  "description": "How a regression test against the original workbook made a purchase comparison tool credible, and what the spreadsheet had been calculating and ignoring.",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "keywords": "testing, typescript, purchasing, migration, money",
+  "url": "https://krishkrkashyap.github.io/blog/replacing-a-spreadsheet-people-trust.html",
+  "mainEntityOfPage": "https://krishkrkashyap.github.io/blog/replacing-a-spreadsheet-people-trust.html",
+  "image": "https://krishkrkashyap.github.io/assets/krish-kumar-og-card.jpg",
+  "inLanguage": "en",
+  "author": {
+    "@type": "Person",
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar",
+    "name": "Krish Kumar",
+    "alternateName": "krishkrkashyap",
+    "url": "https://krishkrkashyap.github.io/",
+    "jobTitle": "AI Engineer",
+    "sameAs": [
+      "https://github.com/krishkrkashyap",
+      "https://linkedin.com/in/krishkrkashyap",
+      "https://x.com/krishkrkashyap",
+      "https://instagram.com/krishkrkashyap",
+      "https://www.facebook.com/krishkrkashyap",
+      "https://in.pinterest.com/krishkrkashyap"
+    ]
+  },
+  "publisher": {
+    "@id": "https://krishkrkashyap.github.io/#krish-kumar"
+  }
+}
+</script>
+<style>
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
+         color:var(--ink); background:var(--bg); }
+  nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
+  nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
+  nav a:hover { color:var(--accent); }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
+  h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
+  .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
+  .tags { margin-top:6px; }
+  .tags span { display:inline-block; font-size:.74rem; color:var(--dim);
+               border:1px solid var(--line); border-radius:3px; padding:1px 7px; margin:0 5px 5px 0; }
+  p { margin:0 0 17px; }
+  ul, ol { margin:0 0 17px; padding-left:22px; }
+  li { margin-bottom:7px; }
+  pre { background:var(--code); border:1px solid var(--line); border-radius:6px;
+        padding:15px 17px; overflow-x:auto; margin:0 0 20px; }
+  code { font:14px/1.6 ui-monospace,SFMono-Regular,"Cascadia Code",Consolas,monospace; }
+  p code, li code { background:var(--code); padding:1px 5px; border-radius:3px; font-size:.88em; }
+  a { color:var(--accent); }
+  strong { font-weight:650; }
+  .postlist { list-style:none; padding:0; }
+  .postlist li { margin-bottom:30px; }
+  .postlist h2 { margin:0 0 5px; font-size:1.2rem; }
+  .postlist h2 a { text-decoration:none; }
+  .postlist p { margin:0; color:var(--dim); font-size:.94rem; }
+  .postlist .when { font-size:.8rem; color:var(--dim); }
+  footer { margin-top:70px; padding-top:22px; border-top:1px solid var(--line);
+           font-size:.86rem; color:var(--dim); }
+  footer a { color:var(--accent); }
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
+  <a href="https://github.com/krishkrkashyap">GitHub</a>
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a>
+</nav>
+<article>
+  <h1>Replacing a spreadsheet people trust, one cell at a time</h1>
+  <p class="meta">
+    <time datetime="2026-12-24">24 December 2026</time>
+    · by <a href="/">Krish Kumar</a>
+    <span class="tags"><br><span>testing</span><span>typescript</span><span>purchasing</span><span>migration</span><span>money</span></span>
+  </p>
+<p>The purchasing team compared vendor quotes in Excel. It worked, they trusted it, and it had no
+formulas. Every subtotal, tax and total had been typed in. If a rate changed and somebody forgot a
+cell, nothing would have complained.</p>
+
+<h2>Agree with the old answer first</h2>
+<p>Telling people their spreadsheet is fragile does not make them trust your software. Producing the same
+numbers does. So the first test in the project is their own workbook: the same items, the same
+rates, and assertions for every total on the sheet, including the odd paise in the rounding
+line.</p>
+<p>Once that passed, any later difference was a deliberate change that I could explain, and
+not a new bug in a new system.</p>
+
+<h2>If it can be computed, it is not a column</h2>
+<p>People enter quantity, rate, tax and charges. The rest is calculated when it is read and never
+stored. The calculations live in one module with no database access. A stored total is only a
+total that has not gone wrong yet.</p>
+
+<h2>Tax belongs to the line</h2>
+<p>The old sheet applied one tax rate to everything. That is fine for a box of switches and wrong for an
+order that mixes packaging, butter and fresh milk. Take 600 at 18%, 2,500 at 5% and 2,800 at 0%. The
+tax is 233. One flat 18% rate gives 1,062.</p>
+<p>Each line now needs its own rate, and there is no default. Zero has to be entered as zero, because a
+helpful fallback is how a line gets taxed wrongly without anyone noticing.</p>
+
+<h2>Cheapest is not always first</h2>
+<p>A vendor who quotes three lines out of thirteen has the lowest total. Ranking that vendor first
+would reward them for skipping the expensive items. Incomplete quotes are scored, shown and left
+unranked, which the old layout had no way to say.</p>
+
+<h2>The number nobody was reading</h2>
+<p>The spreadsheet did contain one surprise. A few columns to the right, it worked out what the order
+would cost if each item went to its cheapest vendor. The recommendation at the bottom ignored
+it. The new tool puts that figure next to the single-vendor total and counts each extra vendor's
+delivery charge, so the team can judge whether a second purchase order is worth the trouble.</p>
+<p>I did not have to invent the best feature. It was already in the file.</p>
+</article>
+<h2>Read next</h2>
+<ul>
+    <li><a href="tally-remoteid-does-not-deduplicate.html">Posting POS sales to Tally: REMOTEID will not save you from duplicates</a></li>
+    <li><a href="money-in-integer-paise.html">Never store money in a float: integer paise and basis-point taxes</a></li>
+    <li><a href="fuzzy-matching-should-only-suggest.html">Fuzzy matching should suggest, never decide</a></li>
+</ul>
+<footer>
+  <p>Written by <strong>Krish Kumar</strong> (krishkrkashyap) — AI Engineer in
+  Ahmedabad, Gujarat, India. I build applied LLM systems, agent
+  architectures and the backends they run on.</p>
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
+  <a href="https://linkedin.com/in/krishkrkashyap">LinkedIn</a> · <a href="https://github.com/krishkrkashyap">GitHub</a> ·
+  <a href="mailto:krishkrkashyap@gmail.com">krishkrkashyap@gmail.com</a></p>
+</footer>
+</body>
+</html>
