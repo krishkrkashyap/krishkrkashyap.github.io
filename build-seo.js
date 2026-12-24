@@ -312,7 +312,7 @@ function buildPost(p) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>${esc(p.title)} — Krish Kumar</title>
+<title>${esc(p.searchTitle || p.title)} — Krish Kumar</title>
 <meta name="description" content="${esc(p.description)}">
 <link rel="canonical" href="${SITE}/blog/${p.slug}.html">
 <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">

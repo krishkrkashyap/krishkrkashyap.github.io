@@ -10,6 +10,7 @@ const POSTS = [
   {
     slug: 'whatsapp-task-bot-for-500-staff',
     title: 'A task bot for 500 staff who will not install another app',
+    searchTitle: 'A WhatsApp task bot for 500 staff, in FastAPI',
     date: '2026-12-24',
     description:
       'How a WhatsApp bot built on FastAPI, pgvector and several model providers assigns work, answers questions from company documents, and keeps running when no model is available.',
@@ -67,6 +68,7 @@ question gets an answer without waiting for a human.</p>
   {
     slug: 'tally-remoteid-does-not-deduplicate',
     title: 'Posting POS sales to Tally: REMOTEID will not save you from duplicates',
+    searchTitle: 'Tally REMOTEID won\'t stop duplicate vouchers',
     date: '2026-12-24',
     description:
       'Notes from building a POS to Tally bridge: why Tally returns HTTP 200 on failure, why REMOTEID did not deduplicate, and the one check that catches real errors.',
@@ -119,6 +121,7 @@ total of everything built for the day must equal the total the POS reports, to t
   {
     slug: 'scheduling-work-around-an-event',
     title: 'Scheduling a wedding: work hangs off the event, not the clock',
+    searchTitle: 'Scheduling catering work around an event',
     date: '2026-12-24',
     description:
       'A recurring task scheduler is the wrong shape for catering. How signed offsets, a finite plan and one pure function replaced it in a WhatsApp operations agent.',
@@ -225,6 +228,7 @@ click quick and well informed.</p>
   {
     slug: 'word-menu-to-print-ready-pdf',
     title: 'From a plain Word menu to a designed PDF: let the browser break the pages',
+    searchTitle: 'CSS page breaks that work in Gotenberg PDFs',
     date: '2026-12-24',
     description:
       'Turning unstyled catering menus into photographed PDFs with FastAPI and Gotenberg, and the CSS rules that made page breaks behave in Chromium.',
@@ -277,6 +281,7 @@ your kitchen's food looks like.</p>
   {
     slug: 'fifo-stock-you-can-trace',
     title: 'FIFO stock you can trace: layers, locks and a transaction that commits on return',
+    searchTitle: 'FIFO inventory with Prisma and PostgreSQL',
     date: '2026-12-24',
     description:
       'Production control for a food factory: why stock is a list of batches and not a number, a small pure FIFO function, and a Prisma transaction trap worth knowing.',
@@ -335,6 +340,7 @@ error at all. Required numbers go through a helper that treats blank as missing.
   {
     slug: 'fingerprints-that-never-leave-the-device',
     title: 'An attendance kiosk where fingerprints never leave the device',
+    searchTitle: 'Offline fingerprint attendance on Android',
     date: '2026-12-24',
     description:
       'Design notes for an offline-first Android attendance kiosk: on-device matching, a punch queue, and a server that does not trust the client about location.',
@@ -428,6 +434,7 @@ saying why. The honest fix is an export with item-level rows, not a cleverer for
   {
     slug: 'replacing-a-spreadsheet-people-trust',
     title: 'Replacing a spreadsheet people trust, one cell at a time',
+    searchTitle: 'Replacing a trusted Excel sheet, with tests',
     date: '2026-12-24',
     description:
       'How a regression test against the original workbook made a purchase comparison tool credible, and what the spreadsheet had been calculating and ignoring.',
@@ -473,6 +480,7 @@ delivery charge, so the team can judge whether a second purchase order is worth 
   {
     slug: 'a-cashbook-on-google-sheets',
     title: 'A multi-user cashbook on Google Sheets, taken seriously',
+    searchTitle: 'Google Sheets as a database for petty cash',
     date: '2026-12-24',
     description:
       'Petty cash for several businesses with four roles, receipts and invoices, on Apps Script with no hosting cost. What it takes to use a spreadsheet as a database responsibly.',
@@ -520,6 +528,7 @@ is a far better starting point for PostgreSQL than a blank page.</p>
   {
     slug: 'money-in-integer-paise',
     title: 'Never store money in a float: integer paise and basis-point taxes',
+    searchTitle: 'Store money as integer paise, not floats',
     date: '2026-10-12',
     description:
       'Why a restaurant POS stores every amount as an integer number of paise, why tax rates are basis points rather than percentages, and the rounding rule that keeps a printed bill reconciling with the ledger.',
@@ -638,6 +647,7 @@ unexplained two rupees means you do not know what your system is doing.</p>
   {
     slug: 'mcp-server-over-a-pos',
     title: 'Putting a Model Context Protocol server over a commercial POS',
+    searchTitle: 'An MCP server for Petpooja POS, in TypeScript',
     date: '2026-09-28',
     updated: '2026-12-24',
     description:
@@ -739,6 +749,7 @@ which questions are worth asking.</p>
   {
     slug: 'the-leak-that-was-not-in-the-data',
     title: 'A margin audit, and the leak that was not in the data',
+    searchTitle: 'A restaurant margin audit with pandas',
     date: '2026-09-05',
     description:
       'A year of restaurant transaction data through a staged pandas pipeline. The price integrity was high, the discounting was clean, and the real finding was a category of transaction that no control was watching at all.',
