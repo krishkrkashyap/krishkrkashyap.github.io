@@ -12,6 +12,7 @@
   --ink: #0b0a0b; --paper: #eceaea; --red: #e63a32;
   --bg: var(--ink); --fg: var(--paper); --dim: #a19c9d; --rule: #2e2b2c;
   --pad: clamp(20px, 7vw, 120px);
+  --screen: min(100vh, 2200px);  /* capped, because search engines render in a window as tall as the page, and it would grow without end */
   --display: Display, 'Arial Narrow', Impact, sans-serif;
   --semi: Semi, 'Arial Narrow', sans-serif;
   --body: Archivo, 'Noto Sans Gujarati', 'Noto Sans Devanagari', 'Nirmala UI', system-ui, sans-serif;
@@ -58,7 +59,7 @@ h2 { font-size: clamp(2.8rem, 8vw, 7.5rem); max-width: 12ch; }
 .scrolled .nav { mix-blend-mode: normal; background: var(--ink); color: var(--paper); }
 .nav > a { white-space: nowrap; }
 
-#ribbon { position: fixed; z-index: 2; inset: 0; width: 100vw; height: 100vh; pointer-events: none; mix-blend-mode: difference; transition: opacity .25s; }
+#ribbon { position: fixed; z-index: 2; inset: 0; width: 100vw; height: var(--screen); pointer-events: none; mix-blend-mode: difference; transition: opacity .25s; }
 #spark { position: fixed; z-index: 3; top: -7px; left: -7px; width: 14px; height: 14px; border-radius: 50%; background: var(--red); pointer-events: none; opacity: 0; }
 #spark.back { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
 
@@ -68,8 +69,8 @@ h2 { font-size: clamp(2.8rem, 8vw, 7.5rem); max-width: 12ch; }
 .on-red .dock { translate: -50% 90px; visibility: hidden; }
 
 /* Hero */
-.hero { height: 165vh; padding: 0; }
-.hero-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+.hero { height: calc(var(--screen) * 1.65); padding: 0; }
+.hero-stage { position: sticky; top: 0; height: var(--screen); height: min(100svh, 2200px); overflow: hidden; }
 #portrait { position: absolute; inset: 0; width: 100%; height: 100%; }
 #grass { position: absolute; left: 0; bottom: 0; width: 100%; height: 26%; -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent); }
 .hero-copy { position: absolute; left: clamp(20px, 3vw, 44px); right: 20px; bottom: clamp(84px, 9vh, 100px); pointer-events: none; }
@@ -174,13 +175,13 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--red); cursor:
 .posts time { color: var(--dim); }
 
 /* The spark becomes the moon and floods the page */
-.flood { height: 200vh; padding: 0; }
-.flood-stage { position: sticky; top: 0; height: 100vh; overflow: hidden; }
+.flood { height: calc(var(--screen) * 2); padding: 0; }
+.flood-stage { position: sticky; top: 0; height: var(--screen); overflow: hidden; }
 .flood-red { position: absolute; inset: 0; background: var(--red); color: var(--ink); display: grid; place-items: center; clip-path: circle(var(--r, 100%) at 50% 50%); }
 #rings { position: absolute; inset: 0; width: 100%; height: 100%; }
 .rings .flood-red { background: none; }
 .flood h2 { font-size: clamp(4.2rem, 19vw, 21rem); max-width: none; white-space: nowrap; text-transform: uppercase; opacity: var(--words, 1); }
-.contact { --bg: var(--red); --fg: var(--ink); --dim: var(--ink); min-height: 100vh; padding-top: 80px; padding-bottom: 40px; display: grid; align-content: space-between; gap: 60px; overflow: hidden; }
+.contact { --bg: var(--red); --fg: var(--ink); --dim: var(--ink); min-height: var(--screen); padding-top: 80px; padding-bottom: 40px; display: grid; align-content: space-between; gap: 60px; overflow: hidden; }
 #portrait-end { position: absolute; inset: 0; width: 100%; height: 100%; }
 .contact form { position: relative; max-width: 480px; display: grid; gap: 10px; }
 .contact form > p:first-child { font-size: 1.2rem; font-weight: 500; margin-bottom: 14px; }
@@ -208,7 +209,7 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--red); cursor:
   .trays { grid-area: 2 / 1 / auto / span 2; }
   .hero-copy { bottom: 88px; }
   .tools h3 { padding: 0; }
-  .contact { padding-bottom: 56vh; }
+  .contact { padding-bottom: calc(var(--screen) * .56); }
   .contact footer { position: absolute; bottom: 20px; left: var(--pad); padding: 8px 14px; border-radius: 99px; background: var(--red); }
 }
 @media (max-width: 360px) {
@@ -226,6 +227,6 @@ input[type=range] { width: 100%; height: 44px; accent-color: var(--red); cursor:
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .hero, .flood { height: 100vh; }
+  .hero, .flood { height: var(--screen); }
   *, ::after { transition: none !important; }
 }

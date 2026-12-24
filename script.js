@@ -46,7 +46,7 @@
   const rgb = (hex) => hex.match(/\w\w/g).map((x) => parseInt(x, 16) / 255);
   // Sets up a scene now, and again if the browser takes the graphics context away and gives it back.
   const onCard = (scene, vert, frag, names) => {
-    const gl = scene.gl = scene.cv.getContext('webgl', { antialias: false });
+    const gl = scene.gl = scene.cv.getContext('webgl', { antialias: false, failIfMajorPerformanceCaveat: true });   // a processor pretending to be a graphics card took 40 seconds
     if (!gl) return;
     const setup = () => {
       const p = gl.createProgram();
@@ -145,7 +145,7 @@
 
       // place the photo: beside the name on wide screens, above it on tall ones
       const ratio = photo.w / photo.h, tall = print ? w < 760 : w < h * 1.1;
-      let ph = print ? (tall ? H * .52 : Math.min(h * .96, 900)) : h - 64, cx = w * (tall ? .5 : .77), y0 = h - ph;
+      let ph = print ? (tall ? pieces.screen * .52 : Math.min(h * .96, 900)) : h - 64, cx = w * (tall ? .5 : .77), y0 = h - ph;
       if (!print) {
         const name = $('h1').getBoundingClientRect(), last = $('h1 .line').getBoundingClientRect();
         if (tall) { ph = Math.max(h * .42, (name.top - r.top - 46) / .6); y0 = 56; }
@@ -155,8 +155,9 @@
       const bx = x0 + pw * BUTTON[0], by = y0 + ph * BUTTON[1];
       this.button = { x: bx, y: by, size: clamp(pw * .031, 13, 20) }; this.h = h;
       this.far = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - bx, y - by)));
-      if (!gl) {   // no graphics card: the plain picture, fading out at the bottom
-        if (!print) Object.assign(cv.style, { background: `url(assets/portrait-glyphs.png) ${x0}px ${y0}px/${pw}px ${ph}px no-repeat`, maskImage: 'linear-gradient(#000 55%, transparent 96%)' });
+      if (!gl) {   // no graphics card: the plain picture, fading out at the bottom and the shoulders
+        const place = `${x0}px ${y0}px/${pw}px ${ph}px no-repeat`;
+        if (!print) Object.assign(cv.style, { background: `url(assets/portrait-glyphs.png) ${place}`, mask: `linear-gradient(#000 55%, transparent 96%) ${place}, linear-gradient(90deg, transparent 1%, #000 17% 83%, transparent 99%) ${place}`, maskComposite: 'intersect' });
         return;
       }
 
@@ -420,6 +421,7 @@
       this.splits = $$('.split').map(box);
       this.words = $$('.w').map(box).map((b) => ({ ...b, x: b.el.offsetLeft / W }));
       this.edges = $$('.edge').map((el) => ({ ...box(el), path: $('path', el) }));
+      this.screen = Math.min(H, $('.flood-stage').offsetHeight);   // smaller than H only in a search engine's very tall window
       this.hero = box($('.hero')); this.flood = box($('.flood')); this.end = box($('.contact'));
     },
     draw() {
@@ -435,7 +437,7 @@
         const peak = lerp(20, 1, Math.sin(clamp(p * 1.15) * Math.PI)), x = lerp(18, 82, p);
         e.path.setAttribute('d', `M0 20.5V18C${x * .5} 18 ${x * .72} ${peak} ${x} ${peak}S${x + (100 - x) * .5} 18 100 17V20.5Z`);
       }
-      this.floodP = still ? +(Y + H * .5 > this.flood.y) : clamp((Y - this.flood.y) / (this.flood.h - H));
+      this.floodP = still ? +(Y + H * .5 > this.flood.y) : clamp((Y - this.flood.y) / (this.flood.h - this.screen));
       const r = still ? 100 : Math.pow(clamp(this.floodP * 1.5), 1.7) * 100;
       if (r !== this.r) { this.r = r; this.flood.el.style.setProperty('--r', r + '%'); }   // plain circle, used when there is no graphics card
       document.body.classList.toggle('on-red', this.floodP > 0 && r > 72);
@@ -481,7 +483,7 @@
     if (moved || odd) for (const x of scenes) {   // idle scenes run at half rate
       if (!near(x.cv) || (still && !x.dirty)) continue;
       x.dirty = false;
-      const wave = clamp((Y - H * .03) / (pieces.hero.h - H * 1.07));
+      const wave = clamp((Y - pieces.screen * .03) / (pieces.hero.h - pieces.screen * 1.07));
       x.draw(still ? 0 : t, x === flood ? (still ? 1 : pieces.floodP) : still ? 0 : x === hero || x === grass ? wave : x === end ? clamp(1 - (Y + H - pieces.end.y) / (H * .95)) : 0);
     }
     requestAnimationFrame(frame);
