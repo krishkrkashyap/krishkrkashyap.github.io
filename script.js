@@ -40,22 +40,65 @@
     g.drawImage(a.c, (i % a.n) * a.px, 0, a.px, a.px, x - a.s / 2, y - a.s / 2, a.s, a.s);
   };
 
-  /* ---------- letter portrait ----------
-     About 13,000 letters, one point each, moved by the graphics card.
-     Drawing them one by one on a 2D canvas ran at 8 frames a second on a slow phone. */
+  /* ---------- letter scenes on the graphics card ----------
+     About 20,000 letters, one point each. Drawing them one by one on a 2D canvas
+     ran at 8 frames a second on a slow phone. */
+  const rgb = (hex) => hex.match(/\w\w/g).map((x) => parseInt(x, 16) / 255);
+  // Sets up a scene now, and again if the browser takes the graphics context away and gives it back.
+  const onCard = (scene, vert, frag, names) => {
+    const gl = scene.gl = scene.cv.getContext('webgl', { antialias: false });
+    if (!gl) return;
+    const setup = () => {
+      const p = gl.createProgram();
+      [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]].forEach(([type, code]) => {
+        const sh = gl.createShader(type); gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(p, sh);
+      });
+      gl.linkProgram(p); gl.useProgram(p);
+      scene.u = Object.fromEntries(names.map((k) => [k, gl.getUniformLocation(p, k)]));
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      scene.attribute = (k, size, stride, at) => { const l = gl.getAttribLocation(p, k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, size, gl.FLOAT, false, stride, at); };
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    };
+    scene.cv.addEventListener('webglcontextlost', (e) => e.preventDefault());
+    scene.cv.addEventListener('webglcontextrestored', () => { setup(); scene.resize(); });
+    setup();
+  };
+  const strip = (gl, a) => {
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a.c);
+    return { tex, px: a.px };
+  };
+  const fitCard = (scene, most) => {
+    const r = scene.cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, most);
+    scene.cv.width = Math.round(r.width * dpr); scene.cv.height = Math.round(r.height * dpr);
+    scene.gl?.viewport(0, 0, scene.cv.width, scene.cv.height);
+    return { r, w: r.width, h: r.height, dpr };
+  };
+
   const VERT = `
-    attribute vec4 a, b;   // a: x, y, strength, letter    b: drift x, drift y, delay, is moon
-    uniform vec2 res, mouse; uniform float s, t, size; uniform mediump float n;
-    varying float letter, k;
+    attribute vec4 a, b;   // a: x, y, strength, letter    b: drift x, drift y, delay, kind: 0 him, 1 moon, 2 air, 3 seed off the grass, 4 moon behind him
+    uniform vec2 res, mouse, button, pace; uniform float s, t, size, front, calm, span; uniform mediump float n;
+    varying float letter, k, heat;
     void main() {
-      float gone = clamp((s * 1.65 - b.z) / .9, 0., 1.), e = gone * gone;
-      vec2 p = a.xy; k = a.z;
-      if (b.w > .5) k *= .88 + .12 * sin(t * .0011 + p.x * .02 + p.y * .03);
-      else {
-        p += b.xy * e + vec2(0., 90. * e); k *= 1. - gone;
-        vec2 m = p - mouse; float d = max(length(m), 1.);
-        if (d < 90.) p += m / d * pow(1. - d / 90., 2.) * 34.;
-      }
+      vec2 p = a.xy, away = p - button; k = a.z;
+      float gone = clamp((s * pace.x - b.z) / pace.y, 0., 1.), e = gone * gone;
+      // Waves from the shirt button: a small one while it waits, wide rings once the page scrolls.
+      float d = max(length(away), 1.), x = d - front;
+      float wave = smoothstep(.15, 1., sin(x * .052 + 2.)) * smoothstep(-300., -90., x) * (1. - smoothstep(-6., 26., x)) * step(1., front);
+      float r = mod(t * span * .00037, span * 1.3);   // the waiting wave stays on the shirt, well below the face
+      wave = min(wave + calm * exp(-pow((d - r) / 9., 2.)) * (1. - smoothstep(span * .4, span, r)), 1.);
+      heat = wave;
+      if (b.w < .5) {
+        p += b.xy * e + vec2(0., 90. * e) + away / d * wave * 7.;
+        k = max(k, wave * .9) * (1. - gone);
+        vec2 m = p - mouse; float q = max(length(m), 1.);
+        if (q < 90.) p += m / q * pow(1. - q / 90., 2.) * 34.;
+      } else if (b.w < 1.5 || b.w > 3.5) {
+        k *= .88 + .12 * sin(t * .0011 + p.x * .02 + p.y * .03);
+        if (b.w > 3.5) k *= gone; else k = max(k, wave * .7);
+      } else if (b.w < 2.5) k *= wave;
+      else { p += vec2(b.x * .8 * gone, -(60. + abs(b.y)) * gone); k *= sin(3.1416 * gone); heat *= .5; }
       float beat = floor(t / 140.);   // now and then a letter changes, as if still being typed
       letter = mod(a.w + (mod(floor(b.z * 9973.) + beat, 97.) < 1. ? beat : 0.), n);
       gl_Position = vec4(p.x / res.x * 2. - 1., 1. - p.y / res.y * 2., 0., 1.);
@@ -63,13 +106,15 @@
     }`;
   const FRAG = `
     precision mediump float;
-    uniform sampler2D strip; uniform vec3 ink; uniform mediump float n;
-    varying float letter, k;
+    uniform sampler2D strip; uniform vec3 ink, red; uniform mediump float n;
+    varying float letter, k, heat;
     void main() {
       float m = texture2D(strip, vec2((floor(letter + .5) + gl_PointCoord.x) / n, gl_PointCoord.y)).a * k;
-      gl_FragColor = vec4(ink * m, m);
+      gl_FragColor = vec4(mix(ink, red, heat) * m, m);
     }`;
   const CRATERS = [[-.34, -.22, .2], [.24, .34, .17], [.42, -.3, .12], [-.12, .5, .15], [.08, -.58, .1], [-.55, .2, .12]];
+  const BUTTON = [.526, .834];          // where his real shirt button is in the photo, as a share of width and height
+  const PACE = [1.5, .42];              // how fast the wave runs, and how long a letter takes to let go after it passes
 
   let photo = null, letters = LETTERS;
   const loadPhoto = () => new Promise((ok) => {
@@ -91,31 +136,12 @@
 
   class Portrait {
     constructor(cv, print) {
-      this.cv = cv; this.print = print;
-      this.gl = cv.getContext('webgl', { antialias: false });
-      if (!this.gl) { if (!print) cv.style.background = 'url(assets/portrait-glyphs.png) 88% 100%/auto 92% no-repeat'; return; }
-      cv.addEventListener('webglcontextlost', (e) => e.preventDefault());
-      cv.addEventListener('webglcontextrestored', () => { this.setup(); this.resize(); });
-      this.setup();
-    }
-    setup() {
-      const { gl } = this, p = gl.createProgram();
-      [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]].forEach(([type, code]) => {
-        const sh = gl.createShader(type); gl.shaderSource(sh, code); gl.compileShader(sh); gl.attachShader(p, sh);
-      });
-      gl.linkProgram(p); gl.useProgram(p);
-      this.u = Object.fromEntries(['res', 'mouse', 's', 't', 'size', 'n', 'ink'].map((k) => [k, gl.getUniformLocation(p, k)]));
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      ['a', 'b'].forEach((k, i) => { const l = gl.getAttribLocation(p, k); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 4, gl.FLOAT, false, 32, i * 16); });
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-      [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      this.cv = cv; this.print = print; this.button = { x: 0, y: 0 }; this.far = 1;
+      onCard(this, VERT, FRAG, ['res', 'mouse', 'button', 'pace', 's', 't', 'size', 'front', 'calm', 'span', 'n', 'ink', 'red']);
     }
     resize() {
-      const { gl, cv, print } = this; if (!gl || !photo) return;
-      const r = cv.getBoundingClientRect(), w = r.width, h = r.height, dpr = Math.min(devicePixelRatio || 1, 2);
-      if (!w) return;
-      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); gl.viewport(0, 0, cv.width, cv.height);
+      const { gl, cv, print } = this; if (!photo) return;
+      const { r, w, h, dpr } = fitCard(this, 2); if (!w) return;
 
       // place the photo: beside the name on wide screens, above it on tall ones
       const ratio = photo.w / photo.h, tall = print ? w < 760 : w < h * 1.1;
@@ -126,11 +152,20 @@
         else cx = Math.max(w * .72, last.right + ph * ratio * .27 + 18);   // the outlined name must not touch his ear
       }
       const pw = ph * ratio, x0 = cx - pw / 2, ch = clamp(ph / 148, 4.6, 8), cw = ch * .84, top = letters.length - 1;
+      const bx = x0 + pw * BUTTON[0], by = y0 + ph * BUTTON[1];
+      this.button = { x: bx, y: by, size: clamp(pw * .031, 13, 20) }; this.h = h;
+      this.far = Math.max(...[[0, 0], [w, 0], [0, h], [w, h]].map(([x, y]) => Math.hypot(x - bx, y - by)));
+      if (!gl) {   // no graphics card: the plain picture, fading out at the bottom
+        if (!print) Object.assign(cv.style, { background: `url(assets/portrait-glyphs.png) ${x0}px ${y0}px/${pw}px ${ph}px no-repeat`, maskImage: 'linear-gradient(#000 55%, transparent 96%)' });
+        return;
+      }
+
       const out = [];
-      const add = (x, y, tone, delay, moon) => {
+      const add = (x, y, tone, delay, kind) => {
         const q = Math.random() * 6.283, f = 60 + Math.random() * 260, i = Math.round(clamp(tone * .7 + Math.random() * .3) * top);
-        out.push(Math.round(x * dpr) / dpr, Math.round(y * dpr) / dpr, tone, i, Math.cos(q) * f, Math.sin(q) * f, delay, moon);
+        out.push(Math.round(x * dpr) / dpr, Math.round(y * dpr) / dpr, tone, i, Math.cos(q) * f, Math.sin(q) * f, delay, kind);
       };
+      const after = (x, y) => Math.hypot(x - bx, y - by) / this.far + Math.random() * .07;   // the wave reaches near letters first
       const at = (x, y) => {
         const u = (x - x0) / pw, v = (y - y0) / ph;
         return u < 0 || v < 0 || u >= 1 || v >= 1 ? -1 : ((v * photo.h | 0) * photo.w + (u * photo.w | 0)) * 4;
@@ -138,49 +173,119 @@
       for (let y = y0; y < y0 + ph; y += ch) for (let x = x0; x < x0 + pw; x += cw) {
         const i = at(x, y); if (i < 0 || photo.d[i + 3] < 110) continue;
         const L = photo.d[i] / 255, u = (x - x0) / pw, v = (y - y0) / ph;
-        // shoulders and chest thin out into loose letters; the head never does
-        if (v > .56 && Math.random() > Math.min(Math.min(u, 1 - u) / .15, (1 - v) / .24)) continue;
+        // shoulders and chest thin out into loose letters; the head and the shirt around the button do not
+        if (v > .56 && Math.hypot(x - bx, (y - by) * .8) > pw * .11 && Math.random() > Math.min(Math.min(u, 1 - u) / .15, (1 - v) / .24)) continue;
         const tone = print ? clamp((.74 - L) * 1.9) : clamp((L - .1) * 1.35 + .05);
-        if (tone > .04) add(x, y, tone, u * .35 + Math.random() * .3, 0);
+        if (tone > .04) add(x, y, tone, print ? u * .35 + Math.random() * .3 : after(x, y), 0);
       }
+      let small = 0;
       if (!print) {
         const R = tall ? Math.min(w * .44, ph * .34) : h * .31, mx = cx + pw * .1, my = y0 + ph * (tall ? .3 : .37);
         for (let y = -R; y < R; y += ch) for (let x = -R; x < R; x += cw) {
           if (x * x + y * y > R * R) continue;
-          const i = at(mx + x, my + y); if (i >= 0 && photo.d[i + 3] > 40) continue;   // behind him
+          const i = at(mx + x, my + y), hidden = i >= 0 && photo.d[i + 3] > 40;
           let k = clamp(.17 + (x * .6 - y * .7) / R * .13 + Math.random() * .04, .04, .32);
           for (const [a, b, c] of CRATERS) if (Math.hypot(x / R - a, y / R - b) < c) k *= .58;
-          add(mx + x, my + y, k, Math.random(), 1);
+          hidden ? add(mx + x, my + y, k, after(mx + x, my + y), 4) : add(mx + x, my + y, k, Math.random(), 1);
         }
+        // letters that lift off the grass where the wave has passed
+        for (let x = 0; x < w; x += 5) { const y = h * (.8 + Math.random() * .19); add(x, y, .35 + Math.random() * .5, after(x, y), 3); }
+        small = out.length / 8;
+        // unseen until a wave lights them: the air around him
+        const c = clamp(w / 95, 10, 15);
+        for (let y = c / 2; y < h; y += c) for (let x = c / 2; x < w; x += c) {
+          const i = at(x, y); if ((i >= 0 && photo.d[i + 3] > 40) || Math.hypot(x - mx, y - my) < R) continue;
+          add(x, y, .3 + Math.random() * .5, Math.random(), 2);
+        }
+        this.c = c;
       }
-      const a = atlas(letters, ch * 1.22, '#fff', dpr);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, a.c);
+      const total = out.length / 8, body = atlas(letters, ch * 1.22, '#fff', dpr);
+      this.parts?.forEach(([a]) => gl.deleteTexture(a.tex));
+      this.parts = [[strip(gl, body), 0, small || total]]; if (small) this.parts.push([strip(gl, atlas(letters, this.c, '#fff', dpr)), small, total - small]);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(out), gl.STATIC_DRAW);
-      gl.uniform2f(this.u.res, w, h); gl.uniform1f(this.u.size, a.px); gl.uniform1f(this.u.n, a.n);
-      gl.uniform3fv(this.u.ink, (print ? INK : BONE).match(/\w\w/g).map((x) => parseInt(x, 16) / 255));
-      this.count = out.length / 8; this.dirty = true;
+      this.attribute('a', 4, 32, 0); this.attribute('b', 4, 32, 16);
+      const { u } = this;
+      gl.uniform2f(u.res, w, h); gl.uniform1f(u.n, body.n); gl.uniform2f(u.button, bx, by); gl.uniform1f(u.span, ph * .17); gl.uniform2f(u.pace, ...(print ? [1.65, .9] : PACE));
+      gl.uniform3fv(u.ink, rgb(print ? INK : BONE)); gl.uniform3fv(u.red, rgb(RED));
+      this.dirty = true;
     }
     draw(t, s) {
-      const { gl, u } = this; if (!this.count) return;
-      const r = this.cv.getBoundingClientRect();
-      gl.uniform1f(u.t, t); gl.uniform1f(u.s, s); gl.uniform2f(u.mouse, pointer.x - r.left, pointer.y - r.top);
-      gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.POINTS, 0, this.count);
+      const { gl, u, print } = this; if (!this.parts) return;
+      const r = this.cv.getBoundingClientRect(), front = print ? 0 : s * PACE[0] * this.far;
+      gl.uniform1f(u.t, t); gl.uniform1f(u.s, s); gl.uniform1f(u.front, front); gl.uniform1f(u.calm, print || still ? 0 : 1 - clamp(front / 160));
+      gl.uniform2f(u.mouse, pointer.x - r.left, pointer.y - r.top);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      for (const [a, first, count] of this.parts) { gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform1f(u.size, a.px); gl.drawArrays(gl.POINTS, first, count); }
     }
   }
 
+  /* Grass at his feet. The wave bends it, then each blade lets go; its foot fades so it never ends on a line. */
   class Grass {
     constructor(cv) { this.cv = cv; }
     resize() {
       Object.assign(this, fit(this.cv)); this.blades = []; this.dirty = true;
       for (let x = 0; x < this.w; x += 8) this.blades.push({ x: x + Math.random() * 5, h: this.h * (.22 + Math.random() * .7), a: .12 + Math.random() * .34, k: Math.random() * 6 });
     }
-    draw(t) {
+    draw(t, s) {
       const { g, w, h } = this; if (!g) return;
+      const { button, far, h: stage } = hero, front = s * PACE[0] * far;
       g.globalAlpha = 1; g.clearRect(0, 0, w, h); g.strokeStyle = BONE; g.lineWidth = 1;
       for (const b of this.blades) {
-        const sway = Math.sin(t / 1300 + b.x * .012 + b.k * .15) * b.h * .22;
-        g.globalAlpha = b.a; g.beginPath(); g.moveTo(b.x, h); g.quadraticCurveTo(b.x, h - b.h * .6, b.x + sway, h - b.h); g.stroke();
+        const d = Math.hypot(b.x - button.x, stage - b.h * .5 - button.y), gone = clamp((front - d) / (far * .26)); if (gone === 1) continue;
+        const gust = s ? Math.exp(-(((d - front) / 130) ** 2)) : 0, tall = b.h * (1 - gone * .7) * (1 - gust * .25);
+        const lean = Math.sin(t / 1300 + b.x * .012 + b.k * .15) * tall * .22 + Math.sign(b.x - button.x) * gust * tall * 1.1;
+        g.globalAlpha = b.a * (1 - gone) * (1 + gust); g.beginPath(); g.moveTo(b.x, h); g.quadraticCurveTo(b.x, h - tall * .6, b.x + lean, h - tall); g.stroke();
       }
+    }
+  }
+
+  /* The dot at the end opens into rings of letters, the way the MCP panel moves, and the red follows them outward. */
+  const FULL = 'attribute vec2 p; void main() { gl_Position = vec4(p, 0., 1.); }';
+  const RINGS = `
+    #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+    #else
+      precision mediump float;
+    #endif
+    uniform sampler2D strip; uniform vec2 res; uniform float t, F, cell, n, dpr, end; uniform vec3 ink, red;
+    void main() {
+      vec2 px = vec2(gl_FragCoord.x, res.y * dpr - gl_FragCoord.y) / dpr, c = floor(px / cell), mid = (c + .5) * cell - res * .5;
+      float r = length(mid), wave = sin(r / cell * .55 - t / 420.), ring = max(wave - .3, 0.) / .7;
+      float h = fract(sin(dot(c, vec2(12.9898, 78.233))) * 43758.5453);
+      vec2 q = .5 + (fract(px / cell) - .5) * .667;                       // the strip leaves air around each letter
+      float m = texture2D(strip, vec2((floor(mod(h * 997. + floor(t / 700. + h * 9.), n)) + q.x) / n, q.y)).a;
+      // The front: red letters light up, tiles grow behind them until they touch, then only rings remain.
+      float depth = F - 60. - r - (h - .5) * 130. - wave * 44., on = step(20., F);
+      float core = max(min(F, 56.), F - 235.), disc = 1. - smoothstep(-.8, .8, length(px - res * .5) - core);
+      vec2 e = abs(fract(px / cell) - .5) * 2.; e *= e; e *= e;
+      float grow = on * clamp(depth / 120., 0., 1.) * 1.19, tile = step(e.x + e.y, grow * grow * grow * grow - .0001);
+      float full = max(tile, disc);
+      float outside = m * max(ring * exp(-max(r - F, 0.) / 360.) * smoothstep(4., 60., F) * .8, on * .95 * exp(-max(-depth, 0.) / 45.));
+      float inside = m * max(ring * (.08 + .3 * exp(-max(core - r, 0.) / 160.)), .8 * (1. - smoothstep(60., 210., depth)) * step(core, r)) * (1. - end);
+      gl_FragColor = vec4(full > .5 ? mix(red, ink, inside) : mix(ink, red, max(outside, full)), 1.);
+    }`;
+  class Flood {
+    constructor(cv) {
+      this.cv = cv; onCard(this, FULL, RINGS, ['res', 't', 'F', 'cell', 'n', 'dpr', 'end', 'ink', 'red']);
+      if (this.gl) cv.closest('.flood').classList.add('rings');           // otherwise the plain circle in the stylesheet does the job
+    }
+    resize() {
+      const { gl, u } = this; if (!gl) return;
+      const { w, h, dpr } = fitCard(this, 1.5), cell = clamp(w / 80, 11, 17); if (!w) return;
+      const a = atlas(letters, cell, '#fff', dpr); if (this.tex) gl.deleteTexture(this.tex); this.tex = strip(gl, a).tex;
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); this.attribute('p', 2, 0, 0);
+      gl.uniform2f(u.res, w, h); gl.uniform1f(u.cell, cell); gl.uniform1f(u.n, a.n); gl.uniform1f(u.dpr, dpr);
+      gl.uniform3fv(u.ink, rgb(INK)); gl.uniform3fv(u.red, rgb(RED));
+      this.reach = Math.hypot(w, h) / 2 + 300; this.dirty = true;
+    }
+    draw(t, p) {
+      const { gl, u } = this; if (!gl || !this.reach) return;
+      gl.uniform1f(u.t, t); gl.uniform1f(u.end, clamp((p - .7) / .25));
+      const F = p > 0 ? 7 + Math.pow(clamp(p * 1.4), 1.8) * this.reach : 0;
+      const words = this.cv.nextElementSibling.style;                      // they show only where enough red is behind them
+      words.setProperty('--r', Math.max(0, F - 190) + 'px'); words.setProperty('--words', clamp((F - 230) / 120));
+      gl.uniform1f(u.F, F);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
   }
 
@@ -227,21 +332,35 @@
   /* ---------- the ribbon: a thread in the dark, a brush stroke on paper ---------- */
   const ribbon = {
     cv: $('#ribbon'), spark: $('#spark'), head: 0, pts: [],
+    dot: (w) => 7 * (1 + w / 34),   // radius of the red dot on a stroke this wide
+    loose: () => (still ? 0 : H * .3),   // how far the page scrolls before the button leaves the shirt
     resize() {
       Object.assign(this, fit(this.cv)); this.drawn = '';
-      const top = scrollY, k = clamp(W / 1440, .42, 1.25);
+      const top = scrollY, k = clamp(W / 1440, .42, 1.25), phone = W < 760;
+      const pad = parseFloat(getComputedStyle($('.about')).paddingLeft), lane = pad * .46;   // phones: the line runs inside the page margin
       const kn = [];
       $$('.knot').forEach((e) => {
+        if (e.dataset.only && (e.dataset.only === 'phone') !== phone) return;
         const r = e.getBoundingClientRect(), fat = +e.dataset.w > 10;
         const q = { x: r.left, y: r.top + top, w: fat ? e.dataset.w * k : +e.dataset.w };
+        if (e.dataset.on === 'button') { kn.push({ x: hero.button.x, y: pieces.hero.y + hero.button.y + this.loose(), w: phone ? 2.5 : 2 }); return; }
         if (e.dataset.on) {
           const t = $(e.dataset.on, e.parentElement).getBoundingClientRect(), name = e.dataset.on === '.name';
-          q.y = t.top + top + (name ? t.height * (+e.dataset.dy || 55) / 100 : e.dataset.dy * k);
+          q.y = t.top + top + (!name ? e.dataset.dy * k : phone ? (+e.dataset.dy ? 6 : -54) : t.height * (+e.dataset.dy || 55) / 100);   // on phones the line crosses above a name, never over it
         }
-        if (W < 760) q.x = q.x > W * .86 ? W * (fat ? 1.01 : .985) : q.x < W * .12 ? W * (fat ? -.01 : .015) : q.x;
+        if (phone) {
+          q.w = !fat ? 2.5 : kn.length && kn[kn.length - 1].w < 3 ? 9 : 20;   // thread first, then brush
+          const side = q.x > W * .86 ? 1 : q.x < W * .14 ? -1 : 0;
+          if (side) { q.x = side > 0 ? W - lane : lane; q.w = Math.min(q.w, pad * .42); }
+        }
         kn.push(q);
       });
       this.pts = [];
+      // stroke and dot stay on screen as a whole: near an edge the path eases in and follows it
+      const inside = (x, w) => {
+        const m = Math.max(w / 2, this.dot(w)) + 3, r = phone ? 8 : 26, ease = (d) => (d < m + r ? m + r * Math.exp((d - m - r) / r) : d);
+        return x < W / 2 ? ease(x) : W - ease(W - x);
+      };
       let far = -1e9;
       for (let i = 0; i < kn.length - 1; i++) {
         const a = kn[i - 1] || kn[i], b = kn[i], c = kn[i + 1], d = kn[i + 2] || c;
@@ -250,21 +369,23 @@
         for (let j = 0; j < n; j++) {
           const t = j / n, t2 = t * t, t3 = t2 * t;
           const f = (p) => .5 * (2 * b[p] + (c[p] - a[p]) * t + (2 * a[p] - 5 * b[p] + 4 * c[p] - d[p]) * t2 + (3 * b[p] - a[p] - 3 * c[p] + d[p]) * t3);
-          const y = f('y'); far = Math.max(far, y);
-          this.pts.push({ x: f('x'), y, far, w: lerp(b.w, c.w, t * t * (3 - 2 * t)) });
+          const y = f('y'), w = lerp(b.w, c.w, t * t * (3 - 2 * t)); far = Math.max(far, y);
+          this.pts.push({ x: inside(f('x') + (phone && w < 10 ? Math.sin(y / 60) * 3.5 : 0), w), y, far, w });
         }
       }
       this.head = Math.min(this.head, this.pts.length - 1);
     },
     draw() {
       const { g, pts } = this; if (!pts.length) return;
-      const goal = Y + H * .62;
-      let lo = 0, hi = pts.length - 1;
-      while (lo < hi) { const m = (lo + hi + 1) >> 1; pts[m].far <= goal ? lo = m : hi = m - 1; }
-      const want = still ? pts.length - 1 : lo;
-      this.head += (want - this.head) * (still ? 1 : .13);
+      const reach = (y) => { let lo = 0, hi = pts.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; pts[m].far <= y ? lo = m : hi = m - 1; } return lo; };
+      if (still) this.head = pts.length - 1;
+      else {
+        this.head += (reach(Y + H * .62) - this.head) * .13;
+        this.head = clamp(this.head, reach(Y + H * .14), reach(Y + H * .88));   // a fast flick must not leave the dot behind
+      }
       const n = Math.round(this.head), flood = pieces.floodP;
-      const state = `${n} ${Y} ${flood > .02}`; if (state === this.drawn) return; this.drawn = state;
+      this.move(n, flood);
+      const state = `${n} ${Y} ${flood > .01}`; if (state === this.drawn) return; this.drawn = state;
       g.clearRect(0, 0, W, H);
       const pass = (color, width, min) => {
         g.strokeStyle = color; g.lineCap = 'round';
@@ -277,10 +398,17 @@
       };
       pass('#fff', (w) => w, 0);
       pass('#8a8a8a', () => 1.5, 14);
-      const h = pts[n];
-      this.cv.style.opacity = flood > .02 ? 0 : 1;
-      this.spark.style.opacity = still || n < 3 || flood > .02 ? 0 : 1;
-      this.spark.style.transform = `translate(${h.x}px,${h.y - Y}px) scale(${1 + h.w / 34})`;
+      this.cv.style.opacity = flood > .01 ? 0 : 1;
+    },
+    // The dot is a shirt button first. It swells as the page starts to move, comes loose, then leads the thread.
+    move(n, flood) {
+      const { spark, pts } = this, { button } = hero, g = still ? 0 : clamp((Y - pieces.hero.y) / this.loose()), home = still || (g < 1 && n < 3);
+      const at = home ? { x: button.x, y: button.y + pieces.hero.y + g * this.loose() } : pts[n];
+      const now = performance.now(), swell = Math.sin(g * Math.PI), size = home ? lerp(button.size / 14, 1, g * g) * (1 + swell * (1.1 + .1 * Math.sin(now / 110))) : this.dot(at.w) / 7;
+      if (home && this.away) this.glide = now + 400;
+      this.away = !home; spark.classList.toggle('back', now < (this.glide || 0));   // glide home, do not jump
+      spark.style.opacity = flood > .01 ? 0 : 1;
+      spark.style.transform = `translate(${at.x}px,${at.y - Y}px) scale(${size})`;
     },
   };
 
@@ -309,7 +437,7 @@
       }
       this.floodP = still ? +(Y + H * .5 > this.flood.y) : clamp((Y - this.flood.y) / (this.flood.h - H));
       const r = still ? 100 : Math.pow(clamp(this.floodP * 1.5), 1.7) * 100;
-      if (r !== this.r) { this.r = r; this.flood.el.style.setProperty('--r', r + '%'); }
+      if (r !== this.r) { this.r = r; this.flood.el.style.setProperty('--r', r + '%'); }   // plain circle, used when there is no graphics card
       document.body.classList.toggle('on-red', this.floodP > 0 && r > 72);
       document.body.classList.toggle('scrolled', Y > H * .6);
     },
@@ -336,14 +464,14 @@
   }).catch(() => { dots.cv.hidden = true; });
 
   /* ---------- loop ---------- */
-  const hero = new Portrait($('#portrait'), false), end = new Portrait($('#portrait-end'), true), grass = new Grass($('#grass'));
-  const scenes = [hero, grass, end, ...$$('.cells').map((c) => new Cells(c))];
+  const hero = new Portrait($('#portrait'), false), end = new Portrait($('#portrait-end'), true), grass = new Grass($('#grass')), flood = new Flood($('#rings'));
+  const scenes = [hero, grass, flood, end, ...$$('.cells').map((c) => new Cells(c))];
   const near = (el) => { const r = el.getBoundingClientRect(); return r.bottom > 0 && r.top < H; };
   const measure = () => {
     W = document.documentElement.clientWidth; H = innerHeight; Y = scrollY;
     pieces.measure(); ribbon.resize();
   };
-  const resize = () => { measure(); scenes.forEach((x) => x.resize()); dots.draw(); };
+  const resize = () => { measure(); scenes.forEach((x) => x.resize()); ribbon.resize(); dots.draw(); };   // the thread needs to know where the button is
   let odd = false, turn = 0;
   const frame = (t) => {
     const moved = Y !== scrollY;
@@ -353,20 +481,21 @@
     if (moved || odd) for (const x of scenes) {   // idle scenes run at half rate
       if (!near(x.cv) || (still && !x.dirty)) continue;
       x.dirty = false;
-      x.draw(still ? 0 : t, still ? 0 : x === hero ? clamp((Y - H * .06) / (pieces.hero.h - H * 1.15)) : x === end ? clamp(1 - (Y + H - pieces.end.y) / (H * .95)) : 0);
+      const wave = clamp((Y - H * .03) / (pieces.hero.h - H * 1.07));
+      x.draw(still ? 0 : t, x === flood ? (still ? 1 : pieces.floodP) : still ? 0 : x === hero || x === grass ? wave : x === end ? clamp(1 - (Y + H - pieces.end.y) / (H * .95)) : 0);
     }
     requestAnimationFrame(frame);
   };
-  let timer, lastW = 0, lastBody = 0;
-  new ResizeObserver(() => {
+  let timer, lastW = 0;
+  const settle = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
       // phone address bars change only the height; do not rebuild the portrait for that
       if (innerWidth !== lastW || Math.abs(innerHeight - H) > 160) { lastW = innerWidth; resize(); } else measure();
-      lastBody = document.body.scrollHeight;
     }, 80);
-  }).observe(document.body);
-  addEventListener('resize', () => { if (document.body.scrollHeight === lastBody) { clearTimeout(timer); timer = setTimeout(resize, 120); } });
+  };
+  new ResizeObserver(settle).observe(document.body);
+  addEventListener('resize', settle);
 
   Promise.all([loadPhoto(), ...['600 12px Sometype', '900 12px Display', '700 12px Semi'].map((f) => document.fonts.load(f)), document.fonts.load('12px Glyphs', 'अઅ')])
     .finally(() => { sortLetters(); lastW = innerWidth; resize(); requestAnimationFrame(frame); });

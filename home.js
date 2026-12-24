@@ -61,7 +61,8 @@ module.exports = function buildHome(D, POSTS, esc) {
   const split = (tag, text, cls = '') => `<${tag} class="split ${cls}" data-t="${esc(text)}">${esc(text)}</${tag}>`;
   const words = (s) => s.split(' ').map((w) => `<span class="w">${esc(w)}</span>`).join(' ');
   // Ribbon waypoints: x and y in percent of the section, or y pinned to an element (selector, pixel offset).
-  const knot = (x, y, w, on, dy = 0) => `<i class="knot" data-w="${w}"${on ? ` data-on="${on}" data-dy="${dy}"` : ''} style="left:${x}%;top:${y}%"></i>`;
+  // only: 'wide' or 'phone' for a turn that belongs to one of the two layouts.
+  const knot = (x, y, w, on, dy = 0, only = '') => `<i class="knot" data-w="${w}"${on ? ` data-on="${on}" data-dy="${dy}"` : ''}${only ? ` data-only="${only}"` : ''} style="left:${x}%;top:${y}%"></i>`;
   const edge = (to) => `<svg class="edge" viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true"><path fill="var(--${to})" d="M0 20L50 14L100 20Z"/></svg>`;
 
   const archive = D.projects.filter((p) => !starts([...FEATURED, ...HIDDEN], p.name));
@@ -149,11 +150,11 @@ module.exports = function buildHome(D, POSTS, esc) {
           <p class="actions"><a class="btn" href="#projects">See projects</a><a class="btn ghost" href="assets/Krish_Kumar_Resume.pdf">Résumé PDF</a></p>
         </div>
       </div>
-      ${knot(68, 52, 2)}
+      ${knot(68, 52, 2, 'button')}
     </section>
 
     <section class="about" id="about">
-      ${knot(92, 1, 2)}${knot(50, 4, 2)}${knot(10, 3, 2)}${knot(3, 14, 2)}${knot(3, 30, 2, '.about-grid', -190)}${knot(45, 44, 2, '.about-grid', -70)}${knot(92, 50, 2, '.about-grid', -20)}${knot(97, 74, 2)}${knot(70, 99, 2)}
+      ${knot(92, 1, 2)}${knot(50, 4, 2)}${knot(10, 3, 2)}${knot(3, 14, 2)}${knot(3, 30, 2, '.about-grid', -190)}${knot(45, 44, 2, '.about-grid', -70)}${knot(92, 50, 2, '.about-grid', -20)}${knot(97, 74, 2)}${knot(96, 92, 2)}${knot(70, 99, 2)}
       <p class="statement">${words('I design AI agents and build everything underneath them: tool calling, retrieval, Python and TypeScript backends, data pipelines, and the interfaces people use every day.')}</p>
       <div class="about-grid">
         <img src="assets/krish-kumar-developer-portrait.webp" width="780" height="905" loading="lazy" alt="Krish Kumar, smiling, in glasses and a dark shirt">
@@ -172,7 +173,7 @@ module.exports = function buildHome(D, POSTS, esc) {
 
     <section class="experience paper" id="experience">
       ${edge('paper')}
-      ${knot(92, 4, 40)}${knot(70, 11, 54, '.huge', 120)}${knot(95, 24, 50)}${knot(97, 50, 44)}${knot(94, 74, 56)}${knot(97, 88, 44)}${knot(80, 98, 36)}
+      ${knot(92, 4, 40)}${knot(70, 11, 54, '.huge', 120)}${knot(96, 16, 50, '.huge', 330, 'phone')}${knot(95, 24, 50)}${knot(97, 50, 44)}${knot(94, 74, 56)}${knot(97, 88, 44)}${knot(80, 98, 36)}
       ${split('h2', 'Experience', 'huge n10')}${roles}
       <div class="study">
         <div><h3>Education</h3>${D.education.map((e) => `<p><strong>${t(e.degree)}</strong><br>${t(e.school)}, ${t(e.year)}</p>`).join('')}</div>
@@ -190,7 +191,7 @@ module.exports = function buildHome(D, POSTS, esc) {
 
     <section class="work paper" id="projects">
       ${edge('paper')}
-      ${knot(74, 2, 46)}${knot(46, 0, 60, '.huge', 150)}${knot(104, 0, 50, '.huge', 330)}
+      ${knot(74, 2, 46)}${knot(46, 0, 60, '.huge', 150)}${knot(93, 0, 50, '.huge', 345, 'wide')}
       ${split('h2', 'Projects', 'huge n8')}
 
       <article class="project">
@@ -276,7 +277,7 @@ module.exports = function buildHome(D, POSTS, esc) {
     </section>
 
     <section class="flood">
-      <div class="flood-stage"><div class="flood-red"><h2 id="write">Write to me</h2></div></div>
+      <div class="flood-stage"><canvas id="rings" aria-hidden="true"></canvas><div class="flood-red"><h2 id="write">Write to me</h2></div></div>
       ${knot(50, 25, 2)}
     </section>
 
