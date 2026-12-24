@@ -144,6 +144,11 @@ ${legend}
   const [c, p, langs] = await Promise.all([contributions(), profile(), languages()]);
   const out = path.join(__dirname, 'assets', 'github-stats.svg');
   fs.writeFileSync(out, svg({ c, p, langs }), 'utf8');
+  // read by the dot calendar on the homepage
+  fs.writeFileSync(path.join(__dirname, 'assets', 'activity.json'), JSON.stringify({
+    total: c.total, active: c.active, days: c.days, longest: c.longest,
+    start: c.cells[0].date, levels: c.cells.map((x) => x.level).join(''),
+  }), 'utf8');
   console.log(`github-stats.svg  ${n(c.total)} contributions, ${c.active}/${c.days} active days, ` +
               `longest streak ${c.longest}d, ${p.repos} public repos`);
   console.log(`languages         ${langs.map(([k, v]) => `${k}:${v}`).join('  ')}`);

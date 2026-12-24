@@ -32,12 +32,12 @@ jobs:
 
       - name: Commit if changed
         run: |
-          if git diff --quiet -- assets/github-stats.svg; then
+          if git diff --quiet -- assets/github-stats.svg assets/activity.json; then
             echo "No change in stats card."
             exit 0
           fi
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/github-stats.svg
+          git add assets/github-stats.svg assets/activity.json
           git commit -m "chore: refresh GitHub stats card"
           git push

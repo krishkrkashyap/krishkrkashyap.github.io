@@ -3,6 +3,7 @@
    from data.js, the single source of truth.
 
    Outputs:
+     index.html    homepage, from the template in home.js
      resume.html   full static résumé (no JS needed — indexable by every crawler)
      sitemap.xml   with image entries, so photos reach Google Images
 
@@ -18,7 +19,7 @@ const D = new Function(
 
 const POSTS = new Function(
   fs.readFileSync(path.join(__dirname, 'posts.js'), 'utf8') + ';return POSTS;'
-)().slice().sort((a, b) => (a.date < b.date ? 1 : -1));
+)().slice().sort((a, b) => b.date.localeCompare(a.date));
 
 const SITE = D.siteUrl.replace(/\/$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -121,18 +122,20 @@ ${bullets}
 ${JSON.stringify(jsonld, null, 2)}
 </script>
 <style>
-  :root { --ink:#101010; --dim:#555; --line:#e2e2e2; --accent:#0a7d32; --bg:#fff; }
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; }
   @media (prefers-color-scheme: dark) {
-    :root { --ink:#e8e8e8; --dim:#9a9a9a; --line:#2a2a2a; --accent:#00ff41; --bg:#0d0d0d; }
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; }
   }
   * { box-sizing:border-box; }
   body { margin:0 auto; max-width:860px; padding:48px 24px 96px;
-         font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+         font:16px/1.65 Archivo,system-ui,sans-serif;
          color:var(--ink); background:var(--bg); }
   header { display:flex; gap:28px; align-items:flex-start; flex-wrap:wrap;
            border-bottom:3px solid var(--accent); padding-bottom:28px; margin-bottom:12px; }
   header img { width:132px; height:auto; border-radius:8px; flex:0 0 auto; }
-  h1 { font-size:2.2rem; margin:0 0 6px; letter-spacing:-.5px; }
+  h1 { font-size:3.4rem; line-height:.95; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; margin:0 0 10px; }
   h1 span { color:var(--dim); font-weight:400; font-size:1.3rem; }
   h2 { font-size:.82rem; text-transform:uppercase; letter-spacing:2.5px; color:var(--accent);
        margin:44px 0 16px; padding-bottom:7px; border-bottom:1px solid var(--line); }
@@ -175,7 +178,7 @@ ${JSON.stringify(jsonld, null, 2)}
       <a rel="me" href="${esc(D.contact.facebook)}">Facebook</a>
       <a rel="me" href="${esc(D.contact.pinterest)}">Pinterest</a>
     </p>
-    <p class="links"><a href="${SITE}/">Portfolio</a> <a href="assets/Krish_Kumar_Resume.pdf">Résumé (PDF)</a></p>
+    <p class="links"><a href="/">Portfolio</a> <a href="assets/Krish_Kumar_Resume.pdf">Résumé (PDF)</a></p>
   </div>
 </header>
 
@@ -216,18 +219,20 @@ ${certHtml}
 
 // ── blog ───────────────────────────────────────────────────────
 const PAGE_CSS = `
-  :root { --ink:#101010; --dim:#555; --line:#e2e2e2; --accent:#0a7d32; --bg:#fff; --code:#f4f4f4; }
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; --code:#dfdcdc; }
   @media (prefers-color-scheme: dark) {
-    :root { --ink:#e8e8e8; --dim:#9a9a9a; --line:#2a2a2a; --accent:#00ff41; --bg:#0d0d0d; --code:#151515; }
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; --code:#181617; }
   }
   * { box-sizing:border-box; }
   body { margin:0 auto; max-width:740px; padding:40px 24px 96px;
-         font:17px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif;
+         font:17px/1.72 Archivo,system-ui,sans-serif;
          color:var(--ink); background:var(--bg); }
   nav { font-size:.86rem; margin-bottom:40px; padding-bottom:14px; border-bottom:1px solid var(--line); }
   nav a { color:var(--dim); text-decoration:none; margin-right:18px; }
   nav a:hover { color:var(--accent); }
-  h1 { font-size:2.05rem; line-height:1.25; letter-spacing:-.6px; margin:0 0 12px; }
+  h1 { font-size:clamp(2.6rem,8vw,4.2rem); line-height:.98; font-family:Display,'Arial Narrow',sans-serif; font-weight:900; text-wrap:balance; margin:0 0 18px; }
   h2 { font-size:1.26rem; margin:40px 0 12px; letter-spacing:-.2px; }
   .meta { color:var(--dim); font-size:.88rem; margin:0 0 36px; }
   .tags { margin-top:6px; }
@@ -254,10 +259,10 @@ const PAGE_CSS = `
 `;
 
 const NAV = `<nav>
-  <a href="${SITE}/">Krish Kumar</a>
-  <a href="${SITE}/blog/">Writing</a>
-  <a href="${SITE}/photos.html">Photos</a>
-  <a href="${SITE}/resume.html">Résumé</a>
+  <a href="/">Krish Kumar</a>
+  <a href="/blog/">Writing</a>
+  <a href="/photos.html">Photos</a>
+  <a href="/resume.html">Résumé</a>
   <a href="${D.contact.github}">GitHub</a>
   <a href="${D.contact.linkedin}">LinkedIn</a>
 </nav>`;
@@ -266,10 +271,16 @@ const FOOTER = `<footer>
   <p>Written by <strong>Krish Kumar</strong> (${esc(D.handle)}) — ${esc(D.jobTitle)} in
   ${esc(D.addressLocality)}, Gujarat, India. I build applied LLM systems, agent
   architectures and the backends they run on.</p>
-  <p><a href="${SITE}/">Portfolio</a> · <a href="${SITE}/resume.html">Résumé</a> ·
+  <p><a href="/">Portfolio</a> · <a href="/resume.html">Résumé</a> ·
   <a href="${D.contact.linkedin}">LinkedIn</a> · <a href="${D.contact.github}">GitHub</a> ·
   <a href="mailto:${esc(D.contact.email)}">${esc(D.contact.email)}</a></p>
 </footer>`;
+
+// three posts sharing the most tags, so every article links onward
+const related = (p) => POSTS.filter((o) => o !== p)
+  .map((o) => [o, o.tags.filter((t) => p.tags.includes(t)).length])
+  .sort((a, b) => b[1] - a[1]).slice(0, 3)
+  .map(([o]) => `    <li><a href="${o.slug}.html">${esc(o.title)}</a></li>`).join('\n');
 
 function buildPost(p) {
   const jsonld = {
@@ -278,7 +289,7 @@ function buildPost(p) {
     headline: p.title,
     description: p.description,
     datePublished: p.date,
-    dateModified: p.date,
+    dateModified: p.updated || p.date,
     keywords: p.tags.join(', '),
     url: `${SITE}/blog/${p.slug}.html`,
     mainEntityOfPage: `${SITE}/blog/${p.slug}.html`,
@@ -330,12 +341,16 @@ ${NAV}
 <article>
   <h1>${esc(p.title)}</h1>
   <p class="meta">
-    <time datetime="${p.date}">${new Date(p.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>
-    · by <a href="${SITE}/">Krish Kumar</a>
+    <time datetime="${p.date}">${new Date(p.date + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}</time>${p.updated ? `, updated ${new Date(p.updated + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}` : ''}
+    · by <a href="/">Krish Kumar</a>
     <span class="tags"><br>${p.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</span>
   </p>
 ${p.body.trim()}
 </article>
+<h2>Read next</h2>
+<ul>
+${related(p)}
+</ul>
 ${FOOTER}
 </body>
 </html>
@@ -484,7 +499,7 @@ function buildFeed() {
     <title>${esc(p.title)}</title>
     <link href="${SITE}/blog/${p.slug}.html"/>
     <id>${SITE}/blog/${p.slug}.html</id>
-    <updated>${new Date(p.date + 'T00:00:00Z').toISOString()}</updated>
+    <updated>${new Date((p.updated || p.date) + 'T00:00:00Z').toISOString()}</updated>
     <summary>${esc(p.description)}</summary>
 ${p.tags.map((t) => `    <category term="${esc(t)}"/>`).join(NL)}
   </entry>`).join(NL);
@@ -511,7 +526,7 @@ ${entries}
 function buildSitemap() {
   const images = [
     ['assets/krish-kumar-ai-engineer-portrait.jpg', `${D.name} (${D.handle}), ${D.jobTitle} in ${D.addressLocality}, India — portrait`],
-    ['assets/krish-kumar-ai-engineer-full.jpg', `${D.name} (${D.handle}), ${D.jobTitle} — full portrait`],
+    ['assets/krish-kumar-developer-portrait.webp', `${D.name} (${D.handle}), ${D.jobTitle} — black and white portrait`],
     ['assets/krish-kumar-ai-engineer-photo.jpg', `${D.name} (${D.handle}), ${D.jobTitle}, Ahmedabad India`],
     ['assets/krish-kumar-og-card.jpg', `${D.name} — ${D.jobTitle} portfolio card`],
   ];
@@ -562,7 +577,7 @@ ${PHOTOS.map((p) => `    <image:image>
   </url>
 ${POSTS.map((p) => `  <url>
     <loc>${SITE}/blog/${p.slug}.html</loc>
-    <lastmod>${p.date}</lastmod>
+    <lastmod>${p.updated || p.date}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>`).join('\n')}
@@ -579,6 +594,7 @@ ${POSTS.map((p) => `  <url>
 const blogDir = path.join(__dirname, 'blog');
 fs.mkdirSync(blogDir, { recursive: true });
 
+fs.writeFileSync(path.join(__dirname, 'index.html'), require('./home')(D, POSTS, esc), 'utf8');
 fs.writeFileSync(path.join(__dirname, 'resume.html'), buildResume(), 'utf8');
 fs.writeFileSync(path.join(blogDir, 'index.html'), buildBlogIndex(), 'utf8');
 POSTS.forEach((p) => fs.writeFileSync(path.join(blogDir, `${p.slug}.html`), buildPost(p), 'utf8'));

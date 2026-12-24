@@ -6,14 +6,16 @@
 <title>Page not found — Krish Kumar (krishkrkashyap)</title>
 <meta name="robots" content="noindex, follow">
 <style>
-  :root { --ink:#101010; --dim:#555; --line:#e2e2e2; --accent:#0a7d32; --bg:#fff; }
+  @font-face { font-family:Archivo; src:url(/assets/fonts/archivo-text.woff2) format('woff2'); font-weight:400 700; font-display:swap; }
+  @font-face { font-family:Display; src:url(/assets/fonts/archivo-display.woff2) format('woff2'); font-weight:900; font-display:swap; }
+  :root { --ink:#0b0a0b; --dim:#5a5556; --line:#c9c5c6; --accent:#b3201b; --bg:#eceaea; }
   @media (prefers-color-scheme: dark) {
-    :root { --ink:#e8e8e8; --dim:#9a9a9a; --line:#2a2a2a; --accent:#00ff41; --bg:#0d0d0d; }
+    :root { --ink:#eceaea; --dim:#a19c9d; --line:#2e2b2c; --accent:#ff625b; --bg:#0b0a0b; }
   }
   * { box-sizing:border-box; }
   body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
          padding:40px 24px; background:var(--bg); color:var(--ink);
-         font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Arial,sans-serif; }
+         font:17px/1.7 Archivo,system-ui,sans-serif; }
   main { max-width:560px; }
   .code { font:600 13px ui-monospace,SFMono-Regular,Consolas,monospace; color:var(--accent);
           letter-spacing:2px; margin:0 0 10px; }
