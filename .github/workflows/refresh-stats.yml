@@ -3,7 +3,8 @@ name: Refresh GitHub stats card
 # Regenerates assets/github-stats.svg so the profile README card stays current.
 # Self-hosted on purpose: github-readme-stats.vercel.app is a shared free
 # instance that gets paused and 503s, which left a broken image on the profile.
-# Everything here uses public endpoints, so no secrets are required.
+# Everything here uses public endpoints, so there are no secrets to set up. The
+# token is the one GitHub gives every run; it only lifts the API call limit.
 
 on:
   schedule:
@@ -21,14 +22,13 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
+      # Node comes with the runner; the script needs nothing beyond built-in fetch.
       - name: Regenerate stats card
         run: node build-stats.js
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Commit if changed
         run: |

@@ -7,7 +7,7 @@
    served from krishkrkashyap.github.io and cannot go down
    independently of the site itself.
 
-   Uses only public endpoints — no token or secret required. The
+   Uses only public endpoints, so it runs without a token. The
    contribution totals include private-repo work because the account
    has "include private contributions on my profile" enabled.
 
@@ -20,8 +20,13 @@ const path = require('path');
 const USER = 'krishkrkashyap';
 
 function get(url, headers = {}) {
+  // Without a token the API allows 60 calls an hour per address, and Actions
+  // runners share addresses, so the daily run sometimes got HTTP 403. The
+  // workflow passes its built-in token; it is only ever sent to the API.
+  const token = process.env.GITHUB_TOKEN;
+  const auth = token && url.startsWith('https://api.github.com/') ? { Authorization: `Bearer ${token}` } : {};
   return fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (stats-card-builder)', ...headers },
+    headers: { 'User-Agent': 'Mozilla/5.0 (stats-card-builder)', ...auth, ...headers },
   }).then((r) => {
     if (!r.ok) throw new Error(`${url} -> HTTP ${r.status}`);
     return r;
